@@ -47,7 +47,9 @@ def _as_key(key: Key | str) -> tuple[Key, str]:
         names = _grammar.FLAT_NAMES if uses_flats(key) else _grammar.SHARP_NAMES
         return key, names[key.tonic]
     match = (
-        _KEY_NAME_RE.fullmatch(key.strip().replace("\u266d", "b").replace("\u266f", "#"))
+        _KEY_NAME_RE.fullmatch(
+            key.strip().replace("\u266d", "b").replace("\u266f", "#")
+        )
         if isinstance(key, str)
         else None
     )
