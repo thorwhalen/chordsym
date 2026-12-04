@@ -1,6 +1,6 @@
 {
  "about": "Golden cases both chordsym twins (Python and TypeScript) must pass. Rewrite every expected with python -m chordsym._fixtures; see chordsym/_fixtures.py.",
- "functions": ["chord_function", "chord_quality", "chord_tones", "estimate_key", "is_chord_token", "key_name", "parse_chord", "quality_info", "respell", "slash_bass", "transpose_chord", "transposition_table", "uses_flats"],
+ "functions": ["chord_function", "chord_quality", "chord_tones", "estimate_key", "is_chord_token", "key_name", "parse_chord", "quality_info", "realise", "respell", "slash_bass", "transpose_chord", "transposition_table", "uses_flats"],
  "cases": [
   {"fn": "is_chord_token", "args": ["G"], "expected": true},
   {"fn": "parse_chord", "args": ["G"], "expected": [7, "major"]},
@@ -4420,7 +4420,6 @@
   {"fn": "chord_quality", "args": ["C-7b5"], "expected": "hdim7"},
   {"fn": "chord_quality", "args": ["C-(b5)"], "expected": "dim"},
   {"fn": "chord_quality", "args": ["Cm7b5"], "expected": "hdim7"},
- "functions": ["chord_function", "chord_tones", "estimate_key", "is_chord_token", "key_name", "parse_chord", "realise", "respell", "slash_bass", "transpose_chord", "transposition_table", "uses_flats"],
   {"fn": "realise", "args": ["I", "G"], "expected": "G"},
   {"fn": "realise", "args": ["V", "G"], "expected": "D"},
   {"fn": "realise", "args": ["vi", "G"], "expected": "Em"},
