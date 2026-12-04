@@ -31,6 +31,8 @@ const FUNCTIONS: Record<string, AnyFn> = {
   chord_function: chordsym.chordFunction,
   uses_flats: chordsym.usesFlats,
   key_name: chordsym.keyName,
+  chord_quality: chordsym.chordQuality,
+  quality_info: chordsym.qualityInfo,
   respell: chordsym.respell,
 };
 

@@ -30,6 +30,13 @@ export {
   type Key,
 } from "./keys.js";
 export {
+  chordQuality,
+  QUALITY_IDS,
+  qualityInfo,
+  type QualityId,
+  type QualityInfo,
+} from "./quality.js";
+export {
   keyName,
   respell,
   transposeChord,
