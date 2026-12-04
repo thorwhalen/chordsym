@@ -57,9 +57,7 @@ def key_name(key: Key, *, flats: bool | None = None) -> str:
     )
 
 
-def transpose_chord(
-    symbol: str, semitones: int, *, flats: bool | None = None
-) -> str:
+def transpose_chord(symbol: str, semitones: int, *, flats: bool | None = None) -> str:
     """``symbol`` moved by ``semitones``: root and bass move, the rest is kept as written.
 
     ``flats`` spells moved notes with flats (choose it from the target key with
