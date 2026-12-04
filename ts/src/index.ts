@@ -31,6 +31,7 @@ export {
 } from "./keys.js";
 export {
   keyName,
+  respell,
   transposeChord,
   transpositionTable,
   usesFlats,

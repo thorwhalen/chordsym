@@ -12,6 +12,7 @@ from chordsym.dialects import DIALECTS, Dialect
 from chordsym.parse import chord_tones, is_chord_token, parse_chord, slash_bass
 from chordsym.transpose import (
     key_name,
+    respell,
     transpose_chord,
     transposition_table,
     uses_flats,
@@ -27,6 +28,7 @@ __all__ = [
     "is_chord_token",
     "key_name",
     "parse_chord",
+    "respell",
     "slash_bass",
     "transpose_chord",
     "transposition_table",

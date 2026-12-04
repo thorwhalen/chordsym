@@ -31,6 +31,7 @@ const FUNCTIONS: Record<string, AnyFn> = {
   chord_function: chordsym.chordFunction,
   uses_flats: chordsym.usesFlats,
   key_name: chordsym.keyName,
+  respell: chordsym.respell,
 };
 
 /** Results whose JSON form differs from the TS value (a Map is a list of pairs). */

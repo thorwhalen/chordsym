@@ -42,16 +42,19 @@ function noteClass(name: string): number {
 
 /**
  * `symbol` moved by `semitones`: root and bass move, the rest is kept as written.
- * `flats` spells moved notes with flats. What is not a chord comes back unchanged. There is
+ * `flats` spells moved notes with flats; when it is absent (or null) notes are spelled with
+ * sharps and a whole number of octaves leaves the symbol as written. A given `flats` is
+ * honoured at 0 and 12 too, so it respells (see `respell`). What is not a chord comes back unchanged. There is
  * no `dialect`: the output keeps the input's spelling, so only the default spelling is read.
  */
 export function transposeChord(
   symbol: string,
   semitones: number,
-  options: { flats?: boolean } = {},
+  options: { flats?: boolean | null } = {},
 ): string {
   checkSemitones(semitones);
-  if (mod(semitones, 12) === 0 || parseChord(symbol) === null) return symbol;
+  const flatsGiven = options.flats != null;
+  if ((!flatsGiven && mod(semitones, 12) === 0) || parseChord(symbol) === null) return symbol;
   const match = TRANSPOSABLE_RE.exec(symbol);
   if (match === null) return symbol;
   const names = options.flats ? FLAT_NAMES : SHARP_NAMES;
@@ -60,6 +63,14 @@ export function transposeChord(
   let out = lead + moved(root) + rest;
   if (bass) out += "/" + moved(bass) + (tail ?? "");
   return out;
+}
+
+/** `symbol` with the same pitches, its root and bass spelled with flats or sharps. */
+export function respell(symbol: string, options: { flats: boolean }): string {
+  if (typeof options?.flats !== "boolean") {
+    throw new TypeError(`chordsym: flats must be a boolean, not ${options?.flats}`);
+  }
+  return transposeChord(symbol, 0, { flats: options.flats });
 }
 
 export interface TranspositionTable {
@@ -89,9 +100,11 @@ export function transpositionTable(
   const key = options.key ? checkKey(options.key) : estimateKey(list, { dialect });
   const target = key ? makeKey(mod(key.tonic + semitones, 12), key.minor) : null;
   const flats = usesFlats(target);
+  // a whole number of octaves keeps every chord as written (flats: null)
+  const tableFlats = mod(semitones, 12) === 0 ? null : flats;
   const chords = new Map<string, string>();
   for (const symbol of list) {
-    if (!chords.has(symbol)) chords.set(symbol, transposeChord(symbol, semitones, { flats }));
+    if (!chords.has(symbol)) chords.set(symbol, transposeChord(symbol, semitones, { flats: tableFlats }));
   }
   return { semitones, key: target ? keyName(target) : "", chords };
 }
