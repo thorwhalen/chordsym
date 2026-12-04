@@ -3,13 +3,15 @@
 Chord symbols without dependencies (standard library only): is this token a chord, which root and quality, which pitch classes, which key does a song's chord list suggest, and how do the chords read moved by N semitones.
 
 ```python
->>> from chordsym import parse_chord, chord_tones, chord_quality, quality_info, transpose_chord, respell, transposition_table, estimate_key
+>>> from chordsym import parse_chord, chord_tones, chord_quality, quality_info, transpose_chord, realise, respell, transposition_table, estimate_key
 >>> parse_chord("F#m7"), chord_tones("Cmaj7")
 ((6, 'minor'), (0, 4, 7, 11))
 >>> transpose_chord("C/E", 3, flats=True)
 'Eb/G'
 >>> chord_quality("Bm7b5"), quality_info("hdim7")["intervals"]  # 17 detailed qualities; parse_chord stays coarse
 ('hdim7', [0, 3, 6, 10])
+>>> realise("vi", "G"), realise("bVII", "D")  # a Roman numeral as a chord symbol in a key
+('Em', 'C')
 >>> respell("D#m7", flats=True)  # same pitches, other spelling (also transpose_chord(..., 0, flats=True))
 'Ebm7'
 >>> transposition_table(["G", "D", "Em", "C"], 3)["chords"]

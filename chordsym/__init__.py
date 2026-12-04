@@ -11,6 +11,7 @@ from chordsym.keys import Key, chord_function, estimate_key
 from chordsym.dialects import DIALECTS, Dialect
 from chordsym.parse import chord_tones, is_chord_token, parse_chord, slash_bass
 from chordsym.quality import QUALITY_IDS, chord_quality, quality_info
+from chordsym.roman import realise
 from chordsym.transpose import (
     key_name,
     respell,
@@ -32,6 +33,7 @@ __all__ = [
     "key_name",
     "parse_chord",
     "quality_info",
+    "realise",
     "respell",
     "slash_bass",
     "transpose_chord",
