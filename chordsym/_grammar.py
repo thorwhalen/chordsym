@@ -199,6 +199,37 @@ HARTE_DEGREES = {
     "13": 9,
 }
 
+#: The 17 detailed chord qualities (what :func:`chordsym.chord_quality` returns), in no
+#: musical order. Each row: ``intervals`` (semitones above the root, ascending, root first),
+#: ``roles`` (one lead-sheet role per interval), ``short`` (how a chord name shows it after
+#: the root: ``m``, ``°``, ``ø7``), ``symbol`` (the lead-sheet suffix: ``m``, ``dim``,
+#: ``m7b5``), ``minorish`` (Roman analysis writes the numeral lowercase) and ``mark`` (the
+#: colour after a Roman numeral or Nashville number: ``°``, ``+``, ``7``, ``ø``). Ids follow
+#: Harte's shorthands where one exists. The same table as thoremin's harmony layer.
+QUALITIES = {
+    "maj": {"intervals": (0, 4, 7), "roles": ("1", "3", "5"), "short": "", "symbol": "", "minorish": False, "mark": ""},
+    "min": {"intervals": (0, 3, 7), "roles": ("1", "b3", "5"), "short": "m", "symbol": "m", "minorish": True, "mark": ""},
+    "dim": {"intervals": (0, 3, 6), "roles": ("1", "b3", "b5"), "short": "°", "symbol": "dim", "minorish": True, "mark": "°"},
+    "aug": {"intervals": (0, 4, 8), "roles": ("1", "3", "#5"), "short": "+", "symbol": "aug", "minorish": False, "mark": "+"},
+    "5": {"intervals": (0, 7), "roles": ("1", "5"), "short": "5", "symbol": "5", "minorish": False, "mark": "5"},
+    "maj7": {"intervals": (0, 4, 7, 11), "roles": ("1", "3", "5", "7"), "short": "maj7", "symbol": "maj7", "minorish": False, "mark": "maj7"},
+    "7": {"intervals": (0, 4, 7, 10), "roles": ("1", "3", "5", "b7"), "short": "7", "symbol": "7", "minorish": False, "mark": "7"},
+    "min7": {"intervals": (0, 3, 7, 10), "roles": ("1", "b3", "5", "b7"), "short": "m7", "symbol": "m7", "minorish": True, "mark": "7"},
+    "hdim7": {"intervals": (0, 3, 6, 10), "roles": ("1", "b3", "b5", "b7"), "short": "ø7", "symbol": "m7b5", "minorish": True, "mark": "ø"},
+    "dim7": {"intervals": (0, 3, 6, 9), "roles": ("1", "b3", "b5", "bb7"), "short": "°7", "symbol": "dim7", "minorish": True, "mark": "°7"},
+    "minmaj7": {"intervals": (0, 3, 7, 11), "roles": ("1", "b3", "5", "7"), "short": "m(maj7)", "symbol": "mMaj7", "minorish": True, "mark": "maj7"},
+    "augmaj7": {"intervals": (0, 4, 8, 11), "roles": ("1", "3", "#5", "7"), "short": "+maj7", "symbol": "augMaj7", "minorish": False, "mark": "+maj7"},
+    "sus2": {"intervals": (0, 2, 7), "roles": ("1", "2", "5"), "short": "sus2", "symbol": "sus2", "minorish": False, "mark": "sus2"},
+    "sus4": {"intervals": (0, 5, 7), "roles": ("1", "4", "5"), "short": "sus4", "symbol": "sus4", "minorish": False, "mark": "sus4"},
+    "maj6": {"intervals": (0, 4, 7, 9), "roles": ("1", "3", "5", "6"), "short": "6", "symbol": "6", "minorish": False, "mark": "6"},
+    "min6": {"intervals": (0, 3, 7, 9), "roles": ("1", "b3", "5", "6"), "short": "m6", "symbol": "m6", "minorish": True, "mark": "6"},
+    "add9": {"intervals": (0, 2, 4, 7), "roles": ("1", "9", "3", "5"), "short": "add9", "symbol": "add9", "minorish": False, "mark": "add9"},
+}
+
+#: The quality ids in table order (a separate tuple: the ids ``"5"`` and ``"7"`` are
+#: integer-like, so a JavaScript object would list them first; the twin reads this).
+QUALITY_IDS = tuple(QUALITIES)
+
 
 def compile_pattern(name: str) -> re.Pattern:
     """The compiled :data:`PATTERNS` entry ``name`` (Python side only; not generated)."""
