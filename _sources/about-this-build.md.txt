@@ -5,17 +5,19 @@ orphan: true
 
 # About this build
 
-This documentation was built on **2026-11-23 08:00 UTC** from commit <a href="https://github.com/thorwhalen/chordsym/commit/6da85bbf4a111963ac8aa443bbd94139169fdb8e"><code>6da85bb</code></a> on branch <code>main</code>, for **chordsym 0.0.7** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-04 21:46 UTC** from commit <a href="https://github.com/thorwhalen/chordsym/commit/c062dc1a29180f320a6c20a2aa368fd29d6c0e43"><code>c062dc1</code></a> on branch <code>main</code>, for **chordsym 0.0.8** (from <code>pyproject.toml</code>).
 
-:::{note}
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+:::{warning}
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.8) is behind the latest release on PyPI (0.0.9): `pip install chordsym` gives newer code than these docs describe.
 :::
 
 ## Source
 
 | | |
 |---|---|
-| Commit | <a href="https://github.com/thorwhalen/chordsym/commit/6da85bbf4a111963ac8aa443bbd94139169fdb8e"><code>6da85bbf4a111963ac8aa443bbd94139169fdb8e</code></a> |
+| Commit | <a href="https://github.com/thorwhalen/chordsym/commit/c062dc1a29180f320a6c20a2aa368fd29d6c0e43"><code>c062dc1a29180f320a6c20a2aa368fd29d6c0e43</code></a> |
 | Branch | <code>main</code> |
 | Tags at this commit | none |
 | Working tree | clean |
@@ -26,15 +28,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 | | |
 |---|---|
 | Repository | <code>thorwhalen/chordsym</code> |
-| Run | <a href="https://github.com/thorwhalen/chordsym/actions/runs/45135092254">45135092254</a> |
+| Run | <a href="https://github.com/thorwhalen/chordsym/actions/runs/47431638258">47431638258</a> |
 | Ref | <code>refs/heads/main</code> |
-| Event commit | <code>6da85bbf4a111963ac8aa443bbd94139169fdb8e</code> (in the history of the built commit) |
+| Event commit | <code>c062dc1a29180f320a6c20a2aa368fd29d6c0e43</code> (in the history of the built commit) |
 
 ## Tools
 
 | | |
 |---|---|
-| epythet | 0.2.25 |
+| epythet | 0.2.26 |
 | Sphinx | 9.1.1 |
 | docutils | 0.22.4 |
 | Python | 3.12.16 |
@@ -53,14 +55,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/chordsym/0.0.7/">0.0.7</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/chordsym/0.0.9/">0.0.9</a>, newer than the documented version (0.0.8).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/chordsym && cd chordsym
-git checkout 6da85bbf4a111963ac8aa443bbd94139169fdb8e
-pip install "epythet==0.2.25"
+git checkout c062dc1a29180f320a6c20a2aa368fd29d6c0e43
+pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

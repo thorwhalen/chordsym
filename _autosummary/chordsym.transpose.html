@@ -87,6 +87,7 @@ data-aria-dark="Switch to auto color mode">
     </button>
     <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
 <li><a class="reference internal" href="#chordsym.transpose.key_name"><code class="docutils literal notranslate"><span class="pre">key_name()</span></code></a></li>
+<li><a class="reference internal" href="#chordsym.transpose.respell"><code class="docutils literal notranslate"><span class="pre">respell()</span></code></a></li>
 <li><a class="reference internal" href="#chordsym.transpose.transpose_chord"><code class="docutils literal notranslate"><span class="pre">transpose_chord()</span></code></a></li>
 <li><a class="reference internal" href="#chordsym.transpose.transposition_table"><code class="docutils literal notranslate"><span class="pre">transposition_table()</span></code></a></li>
 <li><a class="reference internal" href="#chordsym.transpose.uses_flats"><code class="docutils literal notranslate"><span class="pre">uses_flats()</span></code></a></li>
@@ -144,13 +145,16 @@ data-aria-dark="Switch to auto color mode">
 <tr class="row-odd"><td><p><a class="reference internal" href="#chordsym.transpose.key_name" title="chordsym.transpose.key_name"><code class="xref py py-obj docutils literal notranslate"><span class="pre">key_name</span></code></a>(key, *[, flats])</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">&quot;G&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;Bb&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;F#m&quot;</span></code>: the key spelled as its tonic chord.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#chordsym.transpose.transpose_chord" title="chordsym.transpose.transpose_chord"><code class="xref py py-obj docutils literal notranslate"><span class="pre">transpose_chord</span></code></a>(symbol, semitones, *[, flats])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#chordsym.transpose.respell" title="chordsym.transpose.respell"><code class="xref py py-obj docutils literal notranslate"><span class="pre">respell</span></code></a>(symbol, *, flats)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">symbol</span></code> with the same pitches, its root and bass spelled with flats or sharps.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#chordsym.transpose.transpose_chord" title="chordsym.transpose.transpose_chord"><code class="xref py py-obj docutils literal notranslate"><span class="pre">transpose_chord</span></code></a>(symbol, semitones, *[, flats])</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">symbol</span></code> moved by <code class="docutils literal notranslate"><span class="pre">semitones</span></code>: root and bass move, the rest is kept as written.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#chordsym.transpose.transposition_table" title="chordsym.transpose.transposition_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">transposition_table</span></code></a>(symbols, semitones, *[, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#chordsym.transpose.transposition_table" title="chordsym.transpose.transposition_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">transposition_table</span></code></a>(symbols, semitones, *[, ...])</p></td>
 <td><p>The chords of a song moved by <code class="docutils literal notranslate"><span class="pre">semitones</span></code>, spelled for the new key.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#chordsym.transpose.uses_flats" title="chordsym.transpose.uses_flats"><code class="xref py py-obj docutils literal notranslate"><span class="pre">uses_flats</span></code></a>(key)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#chordsym.transpose.uses_flats" title="chordsym.transpose.uses_flats"><code class="xref py py-obj docutils literal notranslate"><span class="pre">uses_flats</span></code></a>(key)</p></td>
 <td><p>Whether chords in <code class="docutils literal notranslate"><span class="pre">key</span></code> are spelled with flats (Bb, Eb) rather than sharps.</p></td>
 </tr>
 </tbody>
@@ -172,19 +176,41 @@ data-aria-dark="Switch to auto color mode">
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="chordsym.transpose.respell">
+<span class="sig-prename descclassname"><span class="pre">chordsym.transpose.</span></span><span class="sig-name descname"><span class="pre">respell</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">symbol</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">flats</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/chordsym/transpose.html#respell"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#chordsym.transpose.respell" title="Link to this definition">#</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">symbol</span></code> with the same pitches, its root and bass spelled with flats or sharps.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="n">respell</span><span class="p">(</span><span class="s2">"D#"</span><span class="p">,</span> <span class="n">flats</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span> <span class="n">respell</span><span class="p">(</span><span class="s2">"A#m7/G#"</span><span class="p">,</span> <span class="n">flats</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span> <span class="n">respell</span><span class="p">(</span><span class="s2">"Bbm7"</span><span class="p">,</span> <span class="n">flats</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</span><span data-line="2"><span class="go">('Eb', 'Bbm7/Ab', 'A#m7')</span>
+</span><span data-line="3"><span class="gp">&gt;&gt;&gt; </span><span class="n">respell</span><span class="p">(</span><span class="s2">"Am"</span><span class="p">,</span> <span class="n">flats</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span> <span class="n">respell</span><span class="p">(</span><span class="s2">"N.C."</span><span class="p">,</span> <span class="n">flats</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span data-line="4"><span class="go">('Am', 'N.C.')</span>
+</span></pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="chordsym.transpose.transpose_chord">
-<span class="sig-prename descclassname"><span class="pre">chordsym.transpose.</span></span><span class="sig-name descname"><span class="pre">transpose_chord</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">symbol</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">semitones</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">flats</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/chordsym/transpose.html#transpose_chord"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#chordsym.transpose.transpose_chord" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">chordsym.transpose.</span></span><span class="sig-name descname"><span class="pre">transpose_chord</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">symbol</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">semitones</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">flats</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/chordsym/transpose.html#transpose_chord"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#chordsym.transpose.transpose_chord" title="Link to this definition">#</a></dt>
 <dd><p><code class="docutils literal notranslate"><span class="pre">symbol</span></code> moved by <code class="docutils literal notranslate"><span class="pre">semitones</span></code>: root and bass move, the rest is kept as written.</p>
 <p><code class="docutils literal notranslate"><span class="pre">flats</span></code> spells moved notes with flats (choose it from the target key with
-<a class="reference internal" href="#chordsym.transpose.uses_flats" title="chordsym.transpose.uses_flats"><code class="xref py py-func docutils literal notranslate"><span class="pre">uses_flats()</span></code></a>). What is not a chord comes back unchanged. There is no
+<a class="reference internal" href="#chordsym.transpose.uses_flats" title="chordsym.transpose.uses_flats"><code class="xref py py-func docutils literal notranslate"><span class="pre">uses_flats()</span></code></a>); <code class="docutils literal notranslate"><span class="pre">None</span></code> (the default) spells with sharps, and leaves the symbol
+as written when <code class="docutils literal notranslate"><span class="pre">semitones</span></code> is a whole number of octaves. A given <code class="docutils literal notranslate"><span class="pre">flats</span></code> is
+honoured at 0 and 12 too, so it respells (see <a class="reference internal" href="#chordsym.transpose.respell" title="chordsym.transpose.respell"><code class="xref py py-func docutils literal notranslate"><span class="pre">respell()</span></code></a>). What is not a chord
+comes back unchanged. There is no
 <code class="docutils literal notranslate"><span class="pre">dialect</span></code>: the output keeps the input’s spelling, so only the default spelling
 is read (a Chordonomicon <code class="docutils literal notranslate"><span class="pre">Cs</span></code> or a Harte <code class="docutils literal notranslate"><span class="pre">C:maj7</span></code> comes back unchanged).</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="n">transpose_chord</span><span class="p">(</span><span class="s2">"G"</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">transpose_chord</span><span class="p">(</span><span class="s2">"F#m7"</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">transpose_chord</span><span class="p">(</span><span class="s2">"C/E"</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">flats</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </span><span data-line="2"><span class="go">('A', 'Gm7', 'Eb/G')</span>
 </span><span data-line="3"><span class="gp">&gt;&gt;&gt; </span><span class="n">transpose_chord</span><span class="p">(</span><span class="s2">"Bbmaj7"</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">flats</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span> <span class="n">transpose_chord</span><span class="p">(</span><span class="s2">"N.C."</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="n">transpose_chord</span><span class="p">(</span><span class="s2">"Am"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
 </span><span data-line="4"><span class="go">('Amaj7', 'N.C.', 'Am')</span>
-</span><span data-line="5"><span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="n">transpose_chord</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"D7/9"</span><span class="p">,</span> <span class="s2">"Bm5-/7"</span><span class="p">,</span> <span class="s2">"C6/9"</span><span class="p">,</span> <span class="s2">"C(4/9)"</span><span class="p">,</span> <span class="s2">"(Em7)"</span><span class="p">,</span> <span class="s2">"Am7/G)"</span><span class="p">)]</span>
-</span><span data-line="6"><span class="go">['E7/9', 'C#m5-/7', 'D6/9', 'D(4/9)', '(F#m7)', 'Bm7/A)']</span>
+</span><span data-line="5"><span class="gp">&gt;&gt;&gt; </span><span class="n">transpose_chord</span><span class="p">(</span><span class="s2">"D#"</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">flats</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span> <span class="n">transpose_chord</span><span class="p">(</span><span class="s2">"Bbm7"</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="n">flats</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</span><span data-line="6"><span class="go">('Eb', 'A#m7')</span>
+</span><span data-line="7"><span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="n">transpose_chord</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"D7/9"</span><span class="p">,</span> <span class="s2">"Bm5-/7"</span><span class="p">,</span> <span class="s2">"C6/9"</span><span class="p">,</span> <span class="s2">"C(4/9)"</span><span class="p">,</span> <span class="s2">"(Em7)"</span><span class="p">,</span> <span class="s2">"Am7/G)"</span><span class="p">)]</span>
+</span><span data-line="8"><span class="go">['E7/9', 'C#m5-/7', 'D6/9', 'D(4/9)', '(F#m7)', 'Bm7/A)']</span>
 </span></pre></div>
 </div>
 <dl class="field-list simple">
@@ -264,7 +290,7 @@ each chord is moved by <a class="reference internal" href="#chordsym.transpose.t
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=bbaf98b3"></script>
+      <script src="../_static/documentation_options.js?v=53b53b71"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

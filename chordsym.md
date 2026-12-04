@@ -1,4 +1,4 @@
-> built 2026-11-23 08:00 UTC from 6da85bb (main) · chordsym 0.0.7. Details: build_info.json
+> built 2026-12-04 21:46 UTC from c062dc1 (main) · chordsym 0.0.8. Details: build_info.json
 
 # index.html.md
 
@@ -9,11 +9,13 @@
 Chord symbols without dependencies (standard library only): is this token a chord, which root and quality, which pitch classes, which key does a song’s chord list suggest, and how do the chords read moved by N semitones.
 
 ```python
->>> from chordsym import parse_chord, chord_tones, transpose_chord, transposition_table, estimate_key
+>>> from chordsym import parse_chord, chord_tones, transpose_chord, respell, transposition_table, estimate_key
 >>> parse_chord("F#m7"), chord_tones("Cmaj7")
 ((6, 'minor'), (0, 4, 7, 11))
 >>> transpose_chord("C/E", 3, flats=True)
 'Eb/G'
+>>> respell("D#m7", flats=True)  # same pitches, other spelling (also transpose_chord(..., 0, flats=True))
+'Ebm7'
 >>> transposition_table(["G", "D", "Em", "C"], 3)["chords"]
 {'G': 'Bb', 'D': 'F', 'Em': 'Gm', 'C': 'Eb'}
 ```
@@ -191,6 +193,7 @@ chordsym: chord symbols without dependencies — parse, pitch classes, keys, tra
 | [`is_chord_token`](_autosummary/chordsym.html.md#chordsym.is_chord_token)(token, \*[, dialect])               | True if `token` reads as a chord symbol (`G`, `F#m7b5`, `E7(#9)`, `C/G`).           |
 | [`key_name`](_autosummary/chordsym.html.md#chordsym.key_name)(key, \*[, flats])                         | `"G"`, `"Bb"`, `"F#m"`: the key spelled as its tonic chord.                         |
 | [`parse_chord`](_autosummary/chordsym.html.md#chordsym.parse_chord)(symbol, \*[, dialect])                 | `(root pitch class, quality)`, or None for what is not a chord.                     |
+| [`respell`](_autosummary/chordsym.html.md#chordsym.respell)(symbol, \*, flats)                         | `symbol` with the same pitches, its root and bass spelled with flats or sharps.     |
 | [`slash_bass`](_autosummary/chordsym.html.md#chordsym.slash_bass)(symbol, \*[, dialect])                  | The bass pitch class of a slash chord, or None (not a chord, or no bass).           |
 | [`transpose_chord`](_autosummary/chordsym.html.md#chordsym.transpose_chord)(symbol, semitones, \*[, flats])    | `symbol` moved by `semitones`: root and bass move, the rest is kept as written.     |
 | [`transposition_table`](_autosummary/chordsym.html.md#chordsym.transposition_table)(symbols, semitones, \*[, ...]) | The chords of a song moved by `semitones`, spelled for the new key.                 |
@@ -317,6 +320,20 @@ sharing them is safe.
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`int`](https://docs.python.org/3/builtins/functions.html#int), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)] | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
+### chordsym.respell(symbol, , flats)
+
+`symbol` with the same pitches, its root and bass spelled with flats or sharps.
+
+```pycon
+>>> respell("D#", flats=True), respell("A#m7/G#", flats=True), respell("Bbm7", flats=False)
+('Eb', 'Bbm7/Ab', 'A#m7')
+>>> respell("Am", flats=True), respell("N.C.", flats=True)
+('Am', 'N.C.')
+```
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
 ### chordsym.slash_bass(symbol, , dialect='default')
 
 The bass pitch class of a slash chord, or None (not a chord, or no bass).
@@ -331,12 +348,15 @@ The bass pitch class of a slash chord, or None (not a chord, or no bass).
 * **Return type:**
   [`int`](https://docs.python.org/3/builtins/functions.html#int) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### chordsym.transpose_chord(symbol, semitones, , flats=False)
+### chordsym.transpose_chord(symbol, semitones, , flats=None)
 
 `symbol` moved by `semitones`: root and bass move, the rest is kept as written.
 
 `flats` spells moved notes with flats (choose it from the target key with
-[`uses_flats()`](_autosummary/chordsym.html.md#chordsym.uses_flats)). What is not a chord comes back unchanged. There is no
+[`uses_flats()`](_autosummary/chordsym.html.md#chordsym.uses_flats)); `None` (the default) spells with sharps, and leaves the symbol
+as written when `semitones` is a whole number of octaves. A given `flats` is
+honoured at 0 and 12 too, so it respells (see [`respell()`](_autosummary/chordsym.html.md#chordsym.respell)). What is not a chord
+comes back unchanged. There is no
 `dialect`: the output keeps the input’s spelling, so only the default spelling
 is read (a Chordonomicon `Cs` or a Harte `C:maj7` comes back unchanged).
 
@@ -345,6 +365,8 @@ is read (a Chordonomicon `Cs` or a Harte `C:maj7` comes back unchanged).
 ('A', 'Gm7', 'Eb/G')
 >>> transpose_chord("Bbmaj7", -1, flats=True), transpose_chord("N.C.", 4), transpose_chord("Am", 0)
 ('Amaj7', 'N.C.', 'Am')
+>>> transpose_chord("D#", 0, flats=True), transpose_chord("Bbm7", 12, flats=False)
+('Eb', 'A#m7')
 >>> [transpose_chord(c, 2) for c in ("D7/9", "Bm5-/7", "C6/9", "C(4/9)", "(Em7)", "Am7/G)")]
 ['E7/9', 'C#m5-/7', 'D6/9', 'D(4/9)', '(F#m7)', 'Bm7/A)']
 ```
@@ -597,6 +619,7 @@ Move chord symbols by semitones, spelled for the target key.
 
 | [`key_name`](_autosummary/chordsym.transpose.html.md#chordsym.transpose.key_name)(key, \*[, flats])                         | `"G"`, `"Bb"`, `"F#m"`: the key spelled as its tonic chord.                     |
 |-----------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------|
+| [`respell`](_autosummary/chordsym.transpose.html.md#chordsym.transpose.respell)(symbol, \*, flats)                         | `symbol` with the same pitches, its root and bass spelled with flats or sharps. |
 | [`transpose_chord`](_autosummary/chordsym.transpose.html.md#chordsym.transpose.transpose_chord)(symbol, semitones, \*[, flats])    | `symbol` moved by `semitones`: root and bass move, the rest is kept as written. |
 | [`transposition_table`](_autosummary/chordsym.transpose.html.md#chordsym.transpose.transposition_table)(symbols, semitones, \*[, ...]) | The chords of a song moved by `semitones`, spelled for the new key.             |
 | [`uses_flats`](_autosummary/chordsym.transpose.html.md#chordsym.transpose.uses_flats)(key)                                    | Whether chords in `key` are spelled with flats (Bb, Eb) rather than sharps.     |
@@ -613,12 +636,29 @@ Move chord symbols by semitones, spelled for the target key.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### chordsym.transpose.transpose_chord(symbol, semitones, , flats=False)
+### chordsym.transpose.respell(symbol, , flats)
+
+`symbol` with the same pitches, its root and bass spelled with flats or sharps.
+
+```pycon
+>>> respell("D#", flats=True), respell("A#m7/G#", flats=True), respell("Bbm7", flats=False)
+('Eb', 'Bbm7/Ab', 'A#m7')
+>>> respell("Am", flats=True), respell("N.C.", flats=True)
+('Am', 'N.C.')
+```
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+### chordsym.transpose.transpose_chord(symbol, semitones, , flats=None)
 
 `symbol` moved by `semitones`: root and bass move, the rest is kept as written.
 
 `flats` spells moved notes with flats (choose it from the target key with
-[`uses_flats()`](_autosummary/chordsym.transpose.html.md#chordsym.transpose.uses_flats)). What is not a chord comes back unchanged. There is no
+[`uses_flats()`](_autosummary/chordsym.transpose.html.md#chordsym.transpose.uses_flats)); `None` (the default) spells with sharps, and leaves the symbol
+as written when `semitones` is a whole number of octaves. A given `flats` is
+honoured at 0 and 12 too, so it respells (see [`respell()`](_autosummary/chordsym.transpose.html.md#chordsym.transpose.respell)). What is not a chord
+comes back unchanged. There is no
 `dialect`: the output keeps the input’s spelling, so only the default spelling
 is read (a Chordonomicon `Cs` or a Harte `C:maj7` comes back unchanged).
 
@@ -627,6 +667,8 @@ is read (a Chordonomicon `Cs` or a Harte `C:maj7` comes back unchanged).
 ('A', 'Gm7', 'Eb/G')
 >>> transpose_chord("Bbmaj7", -1, flats=True), transpose_chord("N.C.", 4), transpose_chord("Am", 0)
 ('Amaj7', 'N.C.', 'Am')
+>>> transpose_chord("D#", 0, flats=True), transpose_chord("Bbm7", 12, flats=False)
+('Eb', 'A#m7')
 >>> [transpose_chord(c, 2) for c in ("D7/9", "Bm5-/7", "C6/9", "C(4/9)", "(Em7)", "Am7/G)")]
 ['E7/9', 'C#m5-/7', 'D6/9', 'D(4/9)', '(F#m7)', 'Bm7/A)']
 ```
@@ -672,16 +714,18 @@ Whether chords in `key` are spelled with flats (Bb, Eb) rather than sharps.
 
 # About this build
 
-This documentation was built on **2026-11-23 08:00 UTC** from commit <a href="https://github.com/thorwhalen/chordsym/commit/6da85bbf4a111963ac8aa443bbd94139169fdb8e"><code>6da85bb</code></a> on branch <code>main</code>, for **chordsym 0.0.7** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-04 21:46 UTC** from commit <a href="https://github.com/thorwhalen/chordsym/commit/c062dc1a29180f320a6c20a2aa368fd29d6c0e43"><code>c062dc1</code></a> on branch <code>main</code>, for **chordsym 0.0.8** (from <code>pyproject.toml</code>).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.8) is behind the latest release on PyPI (0.0.9): `pip install chordsym` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                                                                                                                                            |
 |---------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/thorwhalen/chordsym/commit/6da85bbf4a111963ac8aa443bbd94139169fdb8e"><code>6da85bbf4a111963ac8aa443bbd94139169fdb8e</code></a> |
+| Commit              | <a href="https://github.com/thorwhalen/chordsym/commit/c062dc1a29180f320a6c20a2aa368fd29d6c0e43"><code>c062dc1a29180f320a6c20a2aa368fd29d6c0e43</code></a> |
 | Branch              | <code>main</code>                                                                                                                                          |
 | Tags at this commit | none                                                                                                                                                       |
 | Working tree        | clean                                                                                                                                                      |
@@ -692,15 +736,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>thorwhalen/chordsym</code>                                                           |
-| Run          | <a href="https://github.com/thorwhalen/chordsym/actions/runs/45135092254">45135092254</a>  |
+| Run          | <a href="https://github.com/thorwhalen/chordsym/actions/runs/47431638258">47431638258</a>  |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>6da85bbf4a111963ac8aa443bbd94139169fdb8e</code> (in the history of the built commit) |
+| Event commit | <code>c062dc1a29180f320a6c20a2aa368fd29d6c0e43</code> (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.25  |
+| epythet  | 0.2.26  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -719,14 +763,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/chordsym/0.0.7/">0.0.7</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/chordsym/0.0.9/">0.0.9</a>, newer than the documented version (0.0.8).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/chordsym && cd chordsym
-git checkout 6da85bbf4a111963ac8aa443bbd94139169fdb8e
-pip install "epythet==0.2.25"
+git checkout c062dc1a29180f320a6c20a2aa368fd29d6c0e43
+pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

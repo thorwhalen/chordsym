@@ -9,6 +9,7 @@ chordsym.transpose
    .. autosummary::
    
       key_name
+      respell
       transpose_chord
       transposition_table
       uses_flats

@@ -19,6 +19,7 @@ chordsym: chord symbols without dependencies — parse, pitch classes, keys, tra
 | [`is_chord_token`](#chordsym.is_chord_token)(token, \*[, dialect])               | True if `token` reads as a chord symbol (`G`, `F#m7b5`, `E7(#9)`, `C/G`).           |
 | [`key_name`](#chordsym.key_name)(key, \*[, flats])                         | `"G"`, `"Bb"`, `"F#m"`: the key spelled as its tonic chord.                         |
 | [`parse_chord`](#chordsym.parse_chord)(symbol, \*[, dialect])                 | `(root pitch class, quality)`, or None for what is not a chord.                     |
+| [`respell`](#chordsym.respell)(symbol, \*, flats)                         | `symbol` with the same pitches, its root and bass spelled with flats or sharps.     |
 | [`slash_bass`](#chordsym.slash_bass)(symbol, \*[, dialect])                  | The bass pitch class of a slash chord, or None (not a chord, or no bass).           |
 | [`transpose_chord`](#chordsym.transpose_chord)(symbol, semitones, \*[, flats])    | `symbol` moved by `semitones`: root and bass move, the rest is kept as written.     |
 | [`transposition_table`](#chordsym.transposition_table)(symbols, semitones, \*[, ...]) | The chords of a song moved by `semitones`, spelled for the new key.                 |
@@ -145,6 +146,20 @@ sharing them is safe.
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`int`](https://docs.python.org/3/builtins/functions.html#int), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)] | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
+### chordsym.respell(symbol, , flats)
+
+`symbol` with the same pitches, its root and bass spelled with flats or sharps.
+
+```pycon
+>>> respell("D#", flats=True), respell("A#m7/G#", flats=True), respell("Bbm7", flats=False)
+('Eb', 'Bbm7/Ab', 'A#m7')
+>>> respell("Am", flats=True), respell("N.C.", flats=True)
+('Am', 'N.C.')
+```
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
 ### chordsym.slash_bass(symbol, , dialect='default')
 
 The bass pitch class of a slash chord, or None (not a chord, or no bass).
@@ -159,12 +174,15 @@ The bass pitch class of a slash chord, or None (not a chord, or no bass).
 * **Return type:**
   [`int`](https://docs.python.org/3/builtins/functions.html#int) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### chordsym.transpose_chord(symbol, semitones, , flats=False)
+### chordsym.transpose_chord(symbol, semitones, , flats=None)
 
 `symbol` moved by `semitones`: root and bass move, the rest is kept as written.
 
 `flats` spells moved notes with flats (choose it from the target key with
-[`uses_flats()`](#chordsym.uses_flats)). What is not a chord comes back unchanged. There is no
+[`uses_flats()`](#chordsym.uses_flats)); `None` (the default) spells with sharps, and leaves the symbol
+as written when `semitones` is a whole number of octaves. A given `flats` is
+honoured at 0 and 12 too, so it respells (see [`respell()`](#chordsym.respell)). What is not a chord
+comes back unchanged. There is no
 `dialect`: the output keeps the input’s spelling, so only the default spelling
 is read (a Chordonomicon `Cs` or a Harte `C:maj7` comes back unchanged).
 
@@ -173,6 +191,8 @@ is read (a Chordonomicon `Cs` or a Harte `C:maj7` comes back unchanged).
 ('A', 'Gm7', 'Eb/G')
 >>> transpose_chord("Bbmaj7", -1, flats=True), transpose_chord("N.C.", 4), transpose_chord("Am", 0)
 ('Amaj7', 'N.C.', 'Am')
+>>> transpose_chord("D#", 0, flats=True), transpose_chord("Bbm7", 12, flats=False)
+('Eb', 'A#m7')
 >>> [transpose_chord(c, 2) for c in ("D7/9", "Bm5-/7", "C6/9", "C(4/9)", "(Em7)", "Am7/G)")]
 ['E7/9', 'C#m5-/7', 'D6/9', 'D(4/9)', '(F#m7)', 'Bm7/A)']
 ```
