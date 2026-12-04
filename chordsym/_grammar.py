@@ -74,6 +74,19 @@ PATTERNS: dict[str, tuple[str, str]] = {
         r"([*.(" + WS + r"]*)([A-G][#b]?)(.*?)(?:/([A-G][#b]?)([^/A-Za-z0-9#]*))?",
         "s",
     ),
+    # A key name (used with a whole-string match): "G", "Bb", "F#m". Groups: letter,
+    # accidental, minor mark.
+    "key_name": (r"([A-G])([#b]?)(m?)", ""),
+    # A Roman-numeral chord (used with a whole-string match): accidental, numeral (case is
+    # major or minor), a mark (diminished, half-diminished, augmented, suspended), an
+    # extension, a suspension after it (``V7sus4``), and an inversion (``/3``, ignored).
+    # Groups: accidental, numeral, mark, extension, trailing suspension.
+    "roman": (
+        r"([b#\u266d\u266f]?)(VII|VI|IV|V|III|II|I|vii|vi|iv|v|iii|ii|i)"
+        r"(\u00b0|o|\u00f8|\+|sus[24]?)?"
+        r"(maj7|M7|\u03947?|7|6|9|add9|11|13)?(sus[24]?)?(?:/.*)?",
+        "s",
+    ),
     # A Harte label (used with a whole-string match): lead, root letter, accidental, then
     # ``:shorthand`` with an optional ``(interval list)``, then an optional ``/degree``
     # bass, then trailing whitespace. Groups: lead, letter, accidental, shorthand, list,
@@ -229,6 +242,30 @@ QUALITIES = {
 #: The quality ids in table order (a separate tuple: the ids ``"5"`` and ``"7"`` are
 #: integer-like, so a JavaScript object would list them first; the twin reads this).
 QUALITY_IDS = tuple(QUALITIES)
+
+#: Roman numerals: the semitones above the tonic of the seven degrees (I to VII), on the
+#: major scale and on the natural-minor scale, and the readings of a minor key
+#: (``minor_reference``): ``parallel`` reads every key on the major scale (``i bIII iv bVI
+#: bVII``), ``relative`` reads a minor key on its natural-minor scale (``i III iv VI VII``).
+ROMAN_SCALES = {
+    "major": (0, 2, 4, 5, 7, 9, 11),
+    "natural_minor": (0, 2, 3, 5, 7, 8, 10),
+}
+ROMAN_MINOR_REFERENCES = ("parallel", "relative")
+#: A Roman numeral's extension -> the chord-symbol suffix it spells.
+ROMAN_EXTENSIONS = {
+    "": "",
+    "7": "7",
+    "maj7": "maj7",
+    "M7": "maj7",
+    "\u03947": "maj7",
+    "\u0394": "maj7",
+    "6": "6",
+    "9": "9",
+    "add9": "add9",
+    "11": "11",
+    "13": "13",
+}
 
 
 def compile_pattern(name: str) -> re.Pattern:

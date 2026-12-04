@@ -29,6 +29,7 @@ export {
   type ChordFunction,
   type Key,
 } from "./keys.js";
+export { realise } from "./roman.js";
 export {
   chordQuality,
   QUALITY_IDS,
