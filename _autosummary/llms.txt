@@ -9,6 +9,7 @@
 - [chordsym.dialects](chordsym.dialects.html.md): Dialects: how a chord symbol is spelled, as a function into the default spelling.
 - [chordsym.keys](chordsym.keys.html.md): What a chord does in a key: estimate a song’s key from its chords, label chords by function.
 - [chordsym.parse](chordsym.parse.html.md): Read a chord symbol: is it one, what is its root and quality, which pitch classes it sounds.
+- [chordsym.quality](chordsym.quality.html.md): The detailed quality of a chord: one of 17 (&#96;maj7&#96;, &#96;min7&#96;, &#96;hdim7&#96;, &#96;sus4&#96;, …).
 - [chordsym.transpose](chordsym.transpose.html.md): Move chord symbols by semitones, spelled for the target key.
 
 ## Optional

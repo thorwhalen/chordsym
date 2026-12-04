@@ -1,0 +1,19 @@
+chordsym.quality
+================
+
+.. automodule:: chordsym.quality
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      QUALITY_IDS
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      chord_quality
+      quality_info
+   

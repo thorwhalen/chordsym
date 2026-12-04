@@ -1,4 +1,4 @@
-> built 2026-12-04 21:46 UTC from c062dc1 (main) · chordsym 0.0.8. Details: build_info.json
+> built 2026-12-04 21:58 UTC from 1691183 (main) · chordsym 0.0.9. Details: build_info.json
 
 # index.html.md
 
@@ -9,11 +9,13 @@
 Chord symbols without dependencies (standard library only): is this token a chord, which root and quality, which pitch classes, which key does a song’s chord list suggest, and how do the chords read moved by N semitones.
 
 ```python
->>> from chordsym import parse_chord, chord_tones, transpose_chord, respell, transposition_table, estimate_key
+>>> from chordsym import parse_chord, chord_tones, chord_quality, quality_info, transpose_chord, respell, transposition_table, estimate_key
 >>> parse_chord("F#m7"), chord_tones("Cmaj7")
 ((6, 'minor'), (0, 4, 7, 11))
 >>> transpose_chord("C/E", 3, flats=True)
 'Eb/G'
+>>> chord_quality("Bm7b5"), quality_info("hdim7")["intervals"]  # 17 detailed qualities; parse_chord stays coarse
+('hdim7', [0, 3, 6, 10])
 >>> respell("D#m7", flats=True)  # same pitches, other spelling (also transpose_chord(..., 0, flats=True))
 'Ebm7'
 >>> transposition_table(["G", "D", "Em", "C"], 3)["chords"]
@@ -186,18 +188,20 @@ chordsym: chord symbols without dependencies — parse, pitch classes, keys, tra
 
 ### Functions
 
-| [`chord_function`](_autosummary/chordsym.html.md#chordsym.chord_function)(symbol, key, \*[, dialect])         | `"tonic"`, `"diatonic"` or `"outside"` in `key`; None if `symbol` is not a chord.   |
-|-----------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------|
-| [`chord_tones`](_autosummary/chordsym.html.md#chordsym.chord_tones)(symbol, \*[, dialect, bass_first])     | The chord's pitch classes, bass first (the root, or the bass of a slash chord).     |
-| [`estimate_key`](_autosummary/chordsym.html.md#chordsym.estimate_key)(symbols, \*[, dialect])               | The key that best explains a song's chords, in order; None if there are no chords.  |
-| [`is_chord_token`](_autosummary/chordsym.html.md#chordsym.is_chord_token)(token, \*[, dialect])               | True if `token` reads as a chord symbol (`G`, `F#m7b5`, `E7(#9)`, `C/G`).           |
-| [`key_name`](_autosummary/chordsym.html.md#chordsym.key_name)(key, \*[, flats])                         | `"G"`, `"Bb"`, `"F#m"`: the key spelled as its tonic chord.                         |
-| [`parse_chord`](_autosummary/chordsym.html.md#chordsym.parse_chord)(symbol, \*[, dialect])                 | `(root pitch class, quality)`, or None for what is not a chord.                     |
-| [`respell`](_autosummary/chordsym.html.md#chordsym.respell)(symbol, \*, flats)                         | `symbol` with the same pitches, its root and bass spelled with flats or sharps.     |
-| [`slash_bass`](_autosummary/chordsym.html.md#chordsym.slash_bass)(symbol, \*[, dialect])                  | The bass pitch class of a slash chord, or None (not a chord, or no bass).           |
-| [`transpose_chord`](_autosummary/chordsym.html.md#chordsym.transpose_chord)(symbol, semitones, \*[, flats])    | `symbol` moved by `semitones`: root and bass move, the rest is kept as written.     |
-| [`transposition_table`](_autosummary/chordsym.html.md#chordsym.transposition_table)(symbols, semitones, \*[, ...]) | The chords of a song moved by `semitones`, spelled for the new key.                 |
-| [`uses_flats`](_autosummary/chordsym.html.md#chordsym.uses_flats)(key)                                    | Whether chords in `key` are spelled with flats (Bb, Eb) rather than sharps.         |
+| [`chord_function`](_autosummary/chordsym.html.md#chordsym.chord_function)(symbol, key, \*[, dialect])         | `"tonic"`, `"diatonic"` or `"outside"` in `key`; None if `symbol` is not a chord.        |
+|-----------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------|
+| [`chord_quality`](_autosummary/chordsym.html.md#chordsym.chord_quality)(symbol, \*[, dialect])               | The detailed quality id of `symbol` (one of `QUALITY_IDS`), or None for a non-chord.     |
+| [`chord_tones`](_autosummary/chordsym.html.md#chordsym.chord_tones)(symbol, \*[, dialect, bass_first])     | The chord's pitch classes, bass first (the root, or the bass of a slash chord).          |
+| [`estimate_key`](_autosummary/chordsym.html.md#chordsym.estimate_key)(symbols, \*[, dialect])               | The key that best explains a song's chords, in order; None if there are no chords.       |
+| [`is_chord_token`](_autosummary/chordsym.html.md#chordsym.is_chord_token)(token, \*[, dialect])               | True if `token` reads as a chord symbol (`G`, `F#m7b5`, `E7(#9)`, `C/G`).                |
+| [`key_name`](_autosummary/chordsym.html.md#chordsym.key_name)(key, \*[, flats])                         | `"G"`, `"Bb"`, `"F#m"`: the key spelled as its tonic chord.                              |
+| [`parse_chord`](_autosummary/chordsym.html.md#chordsym.parse_chord)(symbol, \*[, dialect])                 | `(root pitch class, quality)`, or None for what is not a chord.                          |
+| [`quality_info`](_autosummary/chordsym.html.md#chordsym.quality_info)(quality)                              | The table row of `quality`: `intervals`, `roles`, `short`, `symbol`, `minorish`, `mark`. |
+| [`respell`](_autosummary/chordsym.html.md#chordsym.respell)(symbol, \*, flats)                         | `symbol` with the same pitches, its root and bass spelled with flats or sharps.          |
+| [`slash_bass`](_autosummary/chordsym.html.md#chordsym.slash_bass)(symbol, \*[, dialect])                  | The bass pitch class of a slash chord, or None (not a chord, or no bass).                |
+| [`transpose_chord`](_autosummary/chordsym.html.md#chordsym.transpose_chord)(symbol, semitones, \*[, flats])    | `symbol` moved by `semitones`: root and bass move, the rest is kept as written.          |
+| [`transposition_table`](_autosummary/chordsym.html.md#chordsym.transposition_table)(symbols, semitones, \*[, ...]) | The chords of a song moved by `semitones`, spelled for the new key.                      |
+| [`uses_flats`](_autosummary/chordsym.html.md#chordsym.uses_flats)(key)                                    | Whether chords in `key` are spelled with flats (Bb, Eb) rather than sharps.              |
 
 ### Classes
 
@@ -215,6 +219,29 @@ A key: its tonic as a pitch class (C = 0, C# = 1, … B = 11), major or minor.
 `"tonic"`, `"diatonic"` or `"outside"` in `key`; None if `symbol` is not a chord.
 
 `dialect` names how `symbol` is spelled, as in [`chordsym.parse_chord()`](_autosummary/chordsym.html.md#chordsym.parse_chord).
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
+
+### chordsym.chord_quality(symbol, , dialect='default')
+
+The detailed quality id of `symbol` (one of `QUALITY_IDS`), or None for a non-chord.
+
+Read from the chord’s tones: extensions and alterations fold onto the nearest quality,
+so `C9` and `C13` are `7`, `Cmaj9` is `maj7`, `C7b5` is `7`, `Cm9` is
+`min7`, `Cm6/9` is `min6`, `C6/9` is `maj6`, `C7sus4` is `sus4`, `Cm(add9)`
+is `min`. An augmented seventh (`C+7`) is `aug`, since the table has no
+`aug7`. A minor chord with a flat fifth (`C-7b5`) is `hdim7`, or `dim` without a
+seventh. A bass note is ignored, as in [`chordsym.parse_chord()`](_autosummary/chordsym.html.md#chordsym.parse_chord).
+
+```pycon
+>>> [chord_quality(c) for c in ("C", "Cm", "C°", "C+", "C5", "CΔ7", "C7", "Cm7", "Cø", "Co7")]
+['maj', 'min', 'dim', 'aug', '5', 'maj7', '7', 'min7', 'hdim7', 'dim7']
+>>> [chord_quality(c) for c in ("CmΔ7", "Caugmaj7", "Csus2", "Csus4", "C6", "Cm6", "Cadd9", "Bridge")]
+['minmaj7', 'augmaj7', 'sus2', 'sus4', 'maj6', 'min6', 'add9', None]
+>>> chord_quality("C:hdim7", dialect="harte"), chord_quality("A/C#")
+('hdim7', 'maj')
+```
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
@@ -320,6 +347,28 @@ sharing them is safe.
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`int`](https://docs.python.org/3/builtins/functions.html#int), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)] | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
+### chordsym.quality_info(quality)
+
+The table row of `quality`: `intervals`, `roles`, `short`, `symbol`, `minorish`, `mark`.
+
+`symbol` is the lead-sheet suffix a display prints; two of them (`mMaj7`,
+`augMaj7`) are not spellings [`chordsym.parse_chord()`](_autosummary/chordsym.html.md#chordsym.parse_chord) reads (it reads `mmaj7`,
+`augmaj7`), so do not feed it back.
+
+Raises ValueError for a name that is not one of the 17 qualities (`QUALITY_IDS`).
+
+```pycon
+>>> quality_info("sus4")
+{'intervals': [0, 5, 7], 'roles': ['1', '4', '5'], 'short': 'sus4', 'symbol': 'sus4', 'minorish': False, 'mark': 'sus4'}
+>>> quality_info("nope")
+Traceback (most recent call last):
+...
+ValueError: Unknown chord quality 'nope'; one of ('maj', 'min', 'dim', 'aug', '5', 'maj7', '7', 'min7', 'hdim7', 'dim7', 'minmaj7', 'augmaj7', 'sus2', 'sus4', 'maj6', 'min6', 'add9')
+```
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
 ### chordsym.respell(symbol, , flats)
 
 `symbol` with the same pitches, its root and bass spelled with flats or sharps.
@@ -411,6 +460,7 @@ Whether chords in `key` are spelled with flats (Bb, Eb) rather than sharps.
 |--------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------|
 | [`keys`](_autosummary/chordsym.keys.html.md#module-chordsym.keys)           | What a chord does in a key: estimate a song's key from its chords, label chords by function. |
 | [`parse`](_autosummary/chordsym.parse.html.md#module-chordsym.parse)         | Read a chord symbol: is it one, what is its root and quality, which pitch classes it sounds. |
+| [`quality`](_autosummary/chordsym.quality.html.md#module-chordsym.quality)     | The detailed quality of a chord: one of 17 (`maj7`, `min7`, `hdim7`, `sus4`, ...).           |
 | [`transpose`](_autosummary/chordsym.transpose.html.md#module-chordsym.transpose) | Move chord symbols by semitones, spelled for the target key.                                 |
 
 
@@ -602,6 +652,85 @@ The bass pitch class of a slash chord, or None (not a chord, or no bass).
   [`int`](https://docs.python.org/3/builtins/functions.html#int) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
 
+# _autosummary/chordsym.quality.html.md
+
+# chordsym.quality
+
+The detailed quality of a chord: one of 17 (`maj7`, `min7`, `hdim7`, `sus4`, …).
+
+[`chordsym.parse_chord()`](_autosummary/chordsym.html.md#chordsym.parse_chord) stays coarse (major, minor, diminished, open).
+[`chord_quality()`](_autosummary/chordsym.quality.html.md#chordsym.quality.chord_quality) names the quality at the level a lead sheet does, and
+[`quality_info()`](_autosummary/chordsym.quality.html.md#chordsym.quality.quality_info) gives that quality’s table row (intervals, roles, symbol): the
+`QUALITIES` table in `chordsym._grammar`, which the TypeScript twin reads too.
+
+```pycon
+>>> chord_quality("Am7"), chord_quality("Bm7b5"), chord_quality("G13"), chord_quality("Csus4")
+('min7', 'hdim7', '7', 'sus4')
+>>> quality_info("hdim7")["intervals"], quality_info("hdim7")["symbol"]
+([0, 3, 6, 10], 'm7b5')
+```
+
+### Module Attributes
+
+| [`QUALITY_IDS`](_autosummary/chordsym.quality.html.md#chordsym.quality.QUALITY_IDS)   | The 17 quality ids, in table order.   |
+|----------------------------------------------------------------|---------------------------------------|
+
+### Functions
+
+| [`chord_quality`](_autosummary/chordsym.quality.html.md#chordsym.quality.chord_quality)(symbol, \*[, dialect])   | The detailed quality id of `symbol` (one of [`QUALITY_IDS`](_autosummary/chordsym.quality.html.md#chordsym.quality.QUALITY_IDS)), or None for a non-chord.   |
+|-----------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------|
+| [`quality_info`](_autosummary/chordsym.quality.html.md#chordsym.quality.quality_info)(quality)                  | The table row of `quality`: `intervals`, `roles`, `short`, `symbol`, `minorish`, `mark`.                                              |
+
+### chordsym.quality.QUALITY_IDS *= ('maj', 'min', 'dim', 'aug', '5', 'maj7', '7', 'min7', 'hdim7', 'dim7', 'minmaj7', 'augmaj7', 'sus2', 'sus4', 'maj6', 'min6', 'add9')*
+
+The 17 quality ids, in table order.
+
+### chordsym.quality.chord_quality(symbol, , dialect='default')
+
+The detailed quality id of `symbol` (one of [`QUALITY_IDS`](_autosummary/chordsym.quality.html.md#chordsym.quality.QUALITY_IDS)), or None for a non-chord.
+
+Read from the chord’s tones: extensions and alterations fold onto the nearest quality,
+so `C9` and `C13` are `7`, `Cmaj9` is `maj7`, `C7b5` is `7`, `Cm9` is
+`min7`, `Cm6/9` is `min6`, `C6/9` is `maj6`, `C7sus4` is `sus4`, `Cm(add9)`
+is `min`. An augmented seventh (`C+7`) is `aug`, since the table has no
+`aug7`. A minor chord with a flat fifth (`C-7b5`) is `hdim7`, or `dim` without a
+seventh. A bass note is ignored, as in [`chordsym.parse_chord()`](_autosummary/chordsym.html.md#chordsym.parse_chord).
+
+```pycon
+>>> [chord_quality(c) for c in ("C", "Cm", "C°", "C+", "C5", "CΔ7", "C7", "Cm7", "Cø", "Co7")]
+['maj', 'min', 'dim', 'aug', '5', 'maj7', '7', 'min7', 'hdim7', 'dim7']
+>>> [chord_quality(c) for c in ("CmΔ7", "Caugmaj7", "Csus2", "Csus4", "C6", "Cm6", "Cadd9", "Bridge")]
+['minmaj7', 'augmaj7', 'sus2', 'sus4', 'maj6', 'min6', 'add9', None]
+>>> chord_quality("C:hdim7", dialect="harte"), chord_quality("A/C#")
+('hdim7', 'maj')
+```
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
+
+### chordsym.quality.quality_info(quality)
+
+The table row of `quality`: `intervals`, `roles`, `short`, `symbol`, `minorish`, `mark`.
+
+`symbol` is the lead-sheet suffix a display prints; two of them (`mMaj7`,
+`augMaj7`) are not spellings [`chordsym.parse_chord()`](_autosummary/chordsym.html.md#chordsym.parse_chord) reads (it reads `mmaj7`,
+`augmaj7`), so do not feed it back.
+
+Raises ValueError for a name that is not one of the 17 qualities ([`QUALITY_IDS`](_autosummary/chordsym.quality.html.md#chordsym.quality.QUALITY_IDS)).
+
+```pycon
+>>> quality_info("sus4")
+{'intervals': [0, 5, 7], 'roles': ['1', '4', '5'], 'short': 'sus4', 'symbol': 'sus4', 'minorish': False, 'mark': 'sus4'}
+>>> quality_info("nope")
+Traceback (most recent call last):
+...
+ValueError: Unknown chord quality 'nope'; one of ('maj', 'min', 'dim', 'aug', '5', 'maj7', '7', 'min7', 'hdim7', 'dim7', 'minmaj7', 'augmaj7', 'sus2', 'sus4', 'maj6', 'min6', 'add9')
+```
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+
 # _autosummary/chordsym.transpose.html.md
 
 # chordsym.transpose
@@ -714,18 +843,16 @@ Whether chords in `key` are spelled with flats (Bb, Eb) rather than sharps.
 
 # About this build
 
-This documentation was built on **2026-12-04 21:46 UTC** from commit <a href="https://github.com/thorwhalen/chordsym/commit/c062dc1a29180f320a6c20a2aa368fd29d6c0e43"><code>c062dc1</code></a> on branch <code>main</code>, for **chordsym 0.0.8** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-04 21:58 UTC** from commit <a href="https://github.com/thorwhalen/chordsym/commit/1691183305e8ee384d030447d61ecec29baa28dd"><code>1691183</code></a> on branch <code>main</code>, for **chordsym 0.0.9** (from <code>pyproject.toml</code>).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.8) is behind the latest release on PyPI (0.0.9): `pip install chordsym` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                                                                                                                                            |
 |---------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/thorwhalen/chordsym/commit/c062dc1a29180f320a6c20a2aa368fd29d6c0e43"><code>c062dc1a29180f320a6c20a2aa368fd29d6c0e43</code></a> |
+| Commit              | <a href="https://github.com/thorwhalen/chordsym/commit/1691183305e8ee384d030447d61ecec29baa28dd"><code>1691183305e8ee384d030447d61ecec29baa28dd</code></a> |
 | Branch              | <code>main</code>                                                                                                                                          |
 | Tags at this commit | none                                                                                                                                                       |
 | Working tree        | clean                                                                                                                                                      |
@@ -736,9 +863,9 @@ The documentation and the package may be misaligned:
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>thorwhalen/chordsym</code>                                                           |
-| Run          | <a href="https://github.com/thorwhalen/chordsym/actions/runs/47431638258">47431638258</a>  |
+| Run          | <a href="https://github.com/thorwhalen/chordsym/actions/runs/47433444350">47433444350</a>  |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>c062dc1a29180f320a6c20a2aa368fd29d6c0e43</code> (in the history of the built commit) |
+| Event commit | <code>1691183305e8ee384d030447d61ecec29baa28dd</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -763,13 +890,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/chordsym/0.0.9/">0.0.9</a>, newer than the documented version (0.0.8).
+Latest release: <a href="https://pypi.org/project/chordsym/0.0.9/">0.0.9</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/chordsym && cd chordsym
-git checkout c062dc1a29180f320a6c20a2aa368fd29d6c0e43
+git checkout 1691183305e8ee384d030447d61ecec29baa28dd
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

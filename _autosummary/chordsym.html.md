@@ -12,18 +12,20 @@ chordsym: chord symbols without dependencies — parse, pitch classes, keys, tra
 
 ### Functions
 
-| [`chord_function`](#chordsym.chord_function)(symbol, key, \*[, dialect])         | `"tonic"`, `"diatonic"` or `"outside"` in `key`; None if `symbol` is not a chord.   |
-|-----------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------|
-| [`chord_tones`](#chordsym.chord_tones)(symbol, \*[, dialect, bass_first])     | The chord's pitch classes, bass first (the root, or the bass of a slash chord).     |
-| [`estimate_key`](#chordsym.estimate_key)(symbols, \*[, dialect])               | The key that best explains a song's chords, in order; None if there are no chords.  |
-| [`is_chord_token`](#chordsym.is_chord_token)(token, \*[, dialect])               | True if `token` reads as a chord symbol (`G`, `F#m7b5`, `E7(#9)`, `C/G`).           |
-| [`key_name`](#chordsym.key_name)(key, \*[, flats])                         | `"G"`, `"Bb"`, `"F#m"`: the key spelled as its tonic chord.                         |
-| [`parse_chord`](#chordsym.parse_chord)(symbol, \*[, dialect])                 | `(root pitch class, quality)`, or None for what is not a chord.                     |
-| [`respell`](#chordsym.respell)(symbol, \*, flats)                         | `symbol` with the same pitches, its root and bass spelled with flats or sharps.     |
-| [`slash_bass`](#chordsym.slash_bass)(symbol, \*[, dialect])                  | The bass pitch class of a slash chord, or None (not a chord, or no bass).           |
-| [`transpose_chord`](#chordsym.transpose_chord)(symbol, semitones, \*[, flats])    | `symbol` moved by `semitones`: root and bass move, the rest is kept as written.     |
-| [`transposition_table`](#chordsym.transposition_table)(symbols, semitones, \*[, ...]) | The chords of a song moved by `semitones`, spelled for the new key.                 |
-| [`uses_flats`](#chordsym.uses_flats)(key)                                    | Whether chords in `key` are spelled with flats (Bb, Eb) rather than sharps.         |
+| [`chord_function`](#chordsym.chord_function)(symbol, key, \*[, dialect])         | `"tonic"`, `"diatonic"` or `"outside"` in `key`; None if `symbol` is not a chord.        |
+|-----------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------|
+| [`chord_quality`](#chordsym.chord_quality)(symbol, \*[, dialect])               | The detailed quality id of `symbol` (one of `QUALITY_IDS`), or None for a non-chord.     |
+| [`chord_tones`](#chordsym.chord_tones)(symbol, \*[, dialect, bass_first])     | The chord's pitch classes, bass first (the root, or the bass of a slash chord).          |
+| [`estimate_key`](#chordsym.estimate_key)(symbols, \*[, dialect])               | The key that best explains a song's chords, in order; None if there are no chords.       |
+| [`is_chord_token`](#chordsym.is_chord_token)(token, \*[, dialect])               | True if `token` reads as a chord symbol (`G`, `F#m7b5`, `E7(#9)`, `C/G`).                |
+| [`key_name`](#chordsym.key_name)(key, \*[, flats])                         | `"G"`, `"Bb"`, `"F#m"`: the key spelled as its tonic chord.                              |
+| [`parse_chord`](#chordsym.parse_chord)(symbol, \*[, dialect])                 | `(root pitch class, quality)`, or None for what is not a chord.                          |
+| [`quality_info`](#chordsym.quality_info)(quality)                              | The table row of `quality`: `intervals`, `roles`, `short`, `symbol`, `minorish`, `mark`. |
+| [`respell`](#chordsym.respell)(symbol, \*, flats)                         | `symbol` with the same pitches, its root and bass spelled with flats or sharps.          |
+| [`slash_bass`](#chordsym.slash_bass)(symbol, \*[, dialect])                  | The bass pitch class of a slash chord, or None (not a chord, or no bass).                |
+| [`transpose_chord`](#chordsym.transpose_chord)(symbol, semitones, \*[, flats])    | `symbol` moved by `semitones`: root and bass move, the rest is kept as written.          |
+| [`transposition_table`](#chordsym.transposition_table)(symbols, semitones, \*[, ...]) | The chords of a song moved by `semitones`, spelled for the new key.                      |
+| [`uses_flats`](#chordsym.uses_flats)(key)                                    | Whether chords in `key` are spelled with flats (Bb, Eb) rather than sharps.              |
 
 ### Classes
 
@@ -41,6 +43,29 @@ A key: its tonic as a pitch class (C = 0, C# = 1, … B = 11), major or minor.
 `"tonic"`, `"diatonic"` or `"outside"` in `key`; None if `symbol` is not a chord.
 
 `dialect` names how `symbol` is spelled, as in [`chordsym.parse_chord()`](#chordsym.parse_chord).
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
+
+### chordsym.chord_quality(symbol, , dialect='default')
+
+The detailed quality id of `symbol` (one of `QUALITY_IDS`), or None for a non-chord.
+
+Read from the chord’s tones: extensions and alterations fold onto the nearest quality,
+so `C9` and `C13` are `7`, `Cmaj9` is `maj7`, `C7b5` is `7`, `Cm9` is
+`min7`, `Cm6/9` is `min6`, `C6/9` is `maj6`, `C7sus4` is `sus4`, `Cm(add9)`
+is `min`. An augmented seventh (`C+7`) is `aug`, since the table has no
+`aug7`. A minor chord with a flat fifth (`C-7b5`) is `hdim7`, or `dim` without a
+seventh. A bass note is ignored, as in [`chordsym.parse_chord()`](#chordsym.parse_chord).
+
+```pycon
+>>> [chord_quality(c) for c in ("C", "Cm", "C°", "C+", "C5", "CΔ7", "C7", "Cm7", "Cø", "Co7")]
+['maj', 'min', 'dim', 'aug', '5', 'maj7', '7', 'min7', 'hdim7', 'dim7']
+>>> [chord_quality(c) for c in ("CmΔ7", "Caugmaj7", "Csus2", "Csus4", "C6", "Cm6", "Cadd9", "Bridge")]
+['minmaj7', 'augmaj7', 'sus2', 'sus4', 'maj6', 'min6', 'add9', None]
+>>> chord_quality("C:hdim7", dialect="harte"), chord_quality("A/C#")
+('hdim7', 'maj')
+```
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
@@ -146,6 +171,28 @@ sharing them is safe.
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`int`](https://docs.python.org/3/builtins/functions.html#int), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)] | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
+### chordsym.quality_info(quality)
+
+The table row of `quality`: `intervals`, `roles`, `short`, `symbol`, `minorish`, `mark`.
+
+`symbol` is the lead-sheet suffix a display prints; two of them (`mMaj7`,
+`augMaj7`) are not spellings [`chordsym.parse_chord()`](#chordsym.parse_chord) reads (it reads `mmaj7`,
+`augmaj7`), so do not feed it back.
+
+Raises ValueError for a name that is not one of the 17 qualities (`QUALITY_IDS`).
+
+```pycon
+>>> quality_info("sus4")
+{'intervals': [0, 5, 7], 'roles': ['1', '4', '5'], 'short': 'sus4', 'symbol': 'sus4', 'minorish': False, 'mark': 'sus4'}
+>>> quality_info("nope")
+Traceback (most recent call last):
+...
+ValueError: Unknown chord quality 'nope'; one of ('maj', 'min', 'dim', 'aug', '5', 'maj7', '7', 'min7', 'hdim7', 'dim7', 'minmaj7', 'augmaj7', 'sus2', 'sus4', 'maj6', 'min6', 'add9')
+```
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
 ### chordsym.respell(symbol, , flats)
 
 `symbol` with the same pitches, its root and bass spelled with flats or sharps.
@@ -237,4 +284,5 @@ Whether chords in `key` are spelled with flats (Bb, Eb) rather than sharps.
 |--------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------|
 | [`keys`](chordsym.keys.html.md#module-chordsym.keys)           | What a chord does in a key: estimate a song's key from its chords, label chords by function. |
 | [`parse`](chordsym.parse.html.md#module-chordsym.parse)         | Read a chord symbol: is it one, what is its root and quality, which pitch classes it sounds. |
+| [`quality`](chordsym.quality.html.md#module-chordsym.quality)     | The detailed quality of a chord: one of 17 (`maj7`, `min7`, `hdim7`, `sus4`, ...).           |
 | [`transpose`](chordsym.transpose.html.md#module-chordsym.transpose) | Move chord symbols by semitones, spelled for the target key.                                 |

@@ -69,6 +69,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="chordsym.dialects.html">chordsym.dialects</a></li>
 <li class="toctree-l3"><a class="reference internal" href="chordsym.keys.html">chordsym.keys</a></li>
 <li class="toctree-l3"><a class="reference internal" href="chordsym.parse.html">chordsym.parse</a></li>
+<li class="toctree-l3"><a class="reference internal" href="chordsym.quality.html">chordsym.quality</a></li>
 <li class="toctree-l3"><a class="reference internal" href="chordsym.transpose.html">chordsym.transpose</a></li>
 </ul>
 </li>
@@ -88,11 +89,13 @@ data-aria-dark="Switch to auto color mode">
     <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
 <li><a class="reference internal" href="#chordsym.Key"><code class="docutils literal notranslate"><span class="pre">Key</span></code></a></li>
 <li><a class="reference internal" href="#chordsym.chord_function"><code class="docutils literal notranslate"><span class="pre">chord_function()</span></code></a></li>
+<li><a class="reference internal" href="#chordsym.chord_quality"><code class="docutils literal notranslate"><span class="pre">chord_quality()</span></code></a></li>
 <li><a class="reference internal" href="#chordsym.chord_tones"><code class="docutils literal notranslate"><span class="pre">chord_tones()</span></code></a></li>
 <li><a class="reference internal" href="#chordsym.estimate_key"><code class="docutils literal notranslate"><span class="pre">estimate_key()</span></code></a></li>
 <li><a class="reference internal" href="#chordsym.is_chord_token"><code class="docutils literal notranslate"><span class="pre">is_chord_token()</span></code></a></li>
 <li><a class="reference internal" href="#chordsym.key_name"><code class="docutils literal notranslate"><span class="pre">key_name()</span></code></a></li>
 <li><a class="reference internal" href="#chordsym.parse_chord"><code class="docutils literal notranslate"><span class="pre">parse_chord()</span></code></a></li>
+<li><a class="reference internal" href="#chordsym.quality_info"><code class="docutils literal notranslate"><span class="pre">quality_info()</span></code></a></li>
 <li><a class="reference internal" href="#chordsym.respell"><code class="docutils literal notranslate"><span class="pre">respell()</span></code></a></li>
 <li><a class="reference internal" href="#chordsym.slash_bass"><code class="docutils literal notranslate"><span class="pre">slash_bass()</span></code></a></li>
 <li><a class="reference internal" href="#chordsym.transpose_chord"><code class="docutils literal notranslate"><span class="pre">transpose_chord()</span></code></a></li>
@@ -141,20 +144,26 @@ data-aria-dark="Switch to auto color mode">
 <tr class="row-odd"><td><p><a class="reference internal" href="#chordsym.chord_function" title="chordsym.chord_function"><code class="xref py py-obj docutils literal notranslate"><span class="pre">chord_function</span></code></a>(symbol, key, *[, dialect])</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">&quot;tonic&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;diatonic&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;outside&quot;</span></code> in <code class="docutils literal notranslate"><span class="pre">key</span></code>; None if <code class="docutils literal notranslate"><span class="pre">symbol</span></code> is not a chord.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#chordsym.chord_tones" title="chordsym.chord_tones"><code class="xref py py-obj docutils literal notranslate"><span class="pre">chord_tones</span></code></a>(symbol, *[, dialect, bass_first])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#chordsym.chord_quality" title="chordsym.chord_quality"><code class="xref py py-obj docutils literal notranslate"><span class="pre">chord_quality</span></code></a>(symbol, *[, dialect])</p></td>
+<td><p>The detailed quality id of <code class="docutils literal notranslate"><span class="pre">symbol</span></code> (one of <code class="xref py py-data docutils literal notranslate"><span class="pre">QUALITY_IDS</span></code>), or None for a non-chord.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#chordsym.chord_tones" title="chordsym.chord_tones"><code class="xref py py-obj docutils literal notranslate"><span class="pre">chord_tones</span></code></a>(symbol, *[, dialect, bass_first])</p></td>
 <td><p>The chord's pitch classes, bass first (the root, or the bass of a slash chord).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#chordsym.estimate_key" title="chordsym.estimate_key"><code class="xref py py-obj docutils literal notranslate"><span class="pre">estimate_key</span></code></a>(symbols, *[, dialect])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#chordsym.estimate_key" title="chordsym.estimate_key"><code class="xref py py-obj docutils literal notranslate"><span class="pre">estimate_key</span></code></a>(symbols, *[, dialect])</p></td>
 <td><p>The key that best explains a song's chords, in order; None if there are no chords.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#chordsym.is_chord_token" title="chordsym.is_chord_token"><code class="xref py py-obj docutils literal notranslate"><span class="pre">is_chord_token</span></code></a>(token, *[, dialect])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#chordsym.is_chord_token" title="chordsym.is_chord_token"><code class="xref py py-obj docutils literal notranslate"><span class="pre">is_chord_token</span></code></a>(token, *[, dialect])</p></td>
 <td><p>True if <code class="docutils literal notranslate"><span class="pre">token</span></code> reads as a chord symbol (<code class="docutils literal notranslate"><span class="pre">G</span></code>, <code class="docutils literal notranslate"><span class="pre">F#m7b5</span></code>, <code class="docutils literal notranslate"><span class="pre">E7(#9)</span></code>, <code class="docutils literal notranslate"><span class="pre">C/G</span></code>).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#chordsym.key_name" title="chordsym.key_name"><code class="xref py py-obj docutils literal notranslate"><span class="pre">key_name</span></code></a>(key, *[, flats])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#chordsym.key_name" title="chordsym.key_name"><code class="xref py py-obj docutils literal notranslate"><span class="pre">key_name</span></code></a>(key, *[, flats])</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">&quot;G&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;Bb&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;F#m&quot;</span></code>: the key spelled as its tonic chord.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#chordsym.parse_chord" title="chordsym.parse_chord"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parse_chord</span></code></a>(symbol, *[, dialect])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#chordsym.parse_chord" title="chordsym.parse_chord"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parse_chord</span></code></a>(symbol, *[, dialect])</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">(root</span> <span class="pre">pitch</span> <span class="pre">class,</span> <span class="pre">quality)</span></code>, or None for what is not a chord.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#chordsym.quality_info" title="chordsym.quality_info"><code class="xref py py-obj docutils literal notranslate"><span class="pre">quality_info</span></code></a>(quality)</p></td>
+<td><p>The table row of <code class="docutils literal notranslate"><span class="pre">quality</span></code>: <code class="docutils literal notranslate"><span class="pre">intervals</span></code>, <code class="docutils literal notranslate"><span class="pre">roles</span></code>, <code class="docutils literal notranslate"><span class="pre">short</span></code>, <code class="docutils literal notranslate"><span class="pre">symbol</span></code>, <code class="docutils literal notranslate"><span class="pre">minorish</span></code>, <code class="docutils literal notranslate"><span class="pre">mark</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#chordsym.respell" title="chordsym.respell"><code class="xref py py-obj docutils literal notranslate"><span class="pre">respell</span></code></a>(symbol, *, flats)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">symbol</span></code> with the same pitches, its root and bass spelled with flats or sharps.</p></td>
@@ -198,6 +207,31 @@ data-aria-dark="Switch to auto color mode">
 <span class="sig-prename descclassname"><span class="pre">chordsym.</span></span><span class="sig-name descname"><span class="pre">chord_function</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">symbol</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">key</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">dialect</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'default'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/chordsym/keys.html#chord_function"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#chordsym.chord_function" title="Link to this definition">#</a></dt>
 <dd><p><code class="docutils literal notranslate"><span class="pre">&quot;tonic&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;diatonic&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;outside&quot;</span></code> in <code class="docutils literal notranslate"><span class="pre">key</span></code>; None if <code class="docutils literal notranslate"><span class="pre">symbol</span></code> is not a chord.</p>
 <p><code class="docutils literal notranslate"><span class="pre">dialect</span></code> names how <code class="docutils literal notranslate"><span class="pre">symbol</span></code> is spelled, as in <a class="reference internal" href="#chordsym.parse_chord" title="chordsym.parse_chord"><code class="xref py py-func docutils literal notranslate"><span class="pre">chordsym.parse_chord()</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="chordsym.chord_quality">
+<span class="sig-prename descclassname"><span class="pre">chordsym.</span></span><span class="sig-name descname"><span class="pre">chord_quality</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">symbol</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">dialect</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'default'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/chordsym/quality.html#chord_quality"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#chordsym.chord_quality" title="Link to this definition">#</a></dt>
+<dd><p>The detailed quality id of <code class="docutils literal notranslate"><span class="pre">symbol</span></code> (one of <code class="xref py py-data docutils literal notranslate"><span class="pre">QUALITY_IDS</span></code>), or None for a non-chord.</p>
+<p>Read from the chord’s tones: extensions and alterations fold onto the nearest quality,
+so <code class="docutils literal notranslate"><span class="pre">C9</span></code> and <code class="docutils literal notranslate"><span class="pre">C13</span></code> are <code class="docutils literal notranslate"><span class="pre">7</span></code>, <code class="docutils literal notranslate"><span class="pre">Cmaj9</span></code> is <code class="docutils literal notranslate"><span class="pre">maj7</span></code>, <code class="docutils literal notranslate"><span class="pre">C7b5</span></code> is <code class="docutils literal notranslate"><span class="pre">7</span></code>, <code class="docutils literal notranslate"><span class="pre">Cm9</span></code> is
+<code class="docutils literal notranslate"><span class="pre">min7</span></code>, <code class="docutils literal notranslate"><span class="pre">Cm6/9</span></code> is <code class="docutils literal notranslate"><span class="pre">min6</span></code>, <code class="docutils literal notranslate"><span class="pre">C6/9</span></code> is <code class="docutils literal notranslate"><span class="pre">maj6</span></code>, <code class="docutils literal notranslate"><span class="pre">C7sus4</span></code> is <code class="docutils literal notranslate"><span class="pre">sus4</span></code>, <code class="docutils literal notranslate"><span class="pre">Cm(add9)</span></code>
+is <code class="docutils literal notranslate"><span class="pre">min</span></code>. An augmented seventh (<code class="docutils literal notranslate"><span class="pre">C+7</span></code>) is <code class="docutils literal notranslate"><span class="pre">aug</span></code>, since the table has no
+<code class="docutils literal notranslate"><span class="pre">aug7</span></code>. A minor chord with a flat fifth (<code class="docutils literal notranslate"><span class="pre">C-7b5</span></code>) is <code class="docutils literal notranslate"><span class="pre">hdim7</span></code>, or <code class="docutils literal notranslate"><span class="pre">dim</span></code> without a
+seventh. A bass note is ignored, as in <a class="reference internal" href="#chordsym.parse_chord" title="chordsym.parse_chord"><code class="xref py py-func docutils literal notranslate"><span class="pre">chordsym.parse_chord()</span></code></a>.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="n">chord_quality</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"C"</span><span class="p">,</span> <span class="s2">"Cm"</span><span class="p">,</span> <span class="s2">"C°"</span><span class="p">,</span> <span class="s2">"C+"</span><span class="p">,</span> <span class="s2">"C5"</span><span class="p">,</span> <span class="s2">"CΔ7"</span><span class="p">,</span> <span class="s2">"C7"</span><span class="p">,</span> <span class="s2">"Cm7"</span><span class="p">,</span> <span class="s2">"Cø"</span><span class="p">,</span> <span class="s2">"Co7"</span><span class="p">)]</span>
+</span><span data-line="2"><span class="go">['maj', 'min', 'dim', 'aug', '5', 'maj7', '7', 'min7', 'hdim7', 'dim7']</span>
+</span><span data-line="3"><span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="n">chord_quality</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"CmΔ7"</span><span class="p">,</span> <span class="s2">"Caugmaj7"</span><span class="p">,</span> <span class="s2">"Csus2"</span><span class="p">,</span> <span class="s2">"Csus4"</span><span class="p">,</span> <span class="s2">"C6"</span><span class="p">,</span> <span class="s2">"Cm6"</span><span class="p">,</span> <span class="s2">"Cadd9"</span><span class="p">,</span> <span class="s2">"Bridge"</span><span class="p">)]</span>
+</span><span data-line="4"><span class="go">['minmaj7', 'augmaj7', 'sus2', 'sus4', 'maj6', 'min6', 'add9', None]</span>
+</span><span data-line="5"><span class="gp">&gt;&gt;&gt; </span><span class="n">chord_quality</span><span class="p">(</span><span class="s2">"C:hdim7"</span><span class="p">,</span> <span class="n">dialect</span><span class="o">=</span><span class="s2">"harte"</span><span class="p">),</span> <span class="n">chord_quality</span><span class="p">(</span><span class="s2">"A/C#"</span><span class="p">)</span>
+</span><span data-line="6"><span class="go">('hdim7', 'maj')</span>
+</span></pre></div>
+</div>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span></p>
@@ -316,6 +350,29 @@ sharing them is safe.</p>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="chordsym.quality_info">
+<span class="sig-prename descclassname"><span class="pre">chordsym.</span></span><span class="sig-name descname"><span class="pre">quality_info</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">quality</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/chordsym/quality.html#quality_info"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#chordsym.quality_info" title="Link to this definition">#</a></dt>
+<dd><p>The table row of <code class="docutils literal notranslate"><span class="pre">quality</span></code>: <code class="docutils literal notranslate"><span class="pre">intervals</span></code>, <code class="docutils literal notranslate"><span class="pre">roles</span></code>, <code class="docutils literal notranslate"><span class="pre">short</span></code>, <code class="docutils literal notranslate"><span class="pre">symbol</span></code>, <code class="docutils literal notranslate"><span class="pre">minorish</span></code>, <code class="docutils literal notranslate"><span class="pre">mark</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">symbol</span></code> is the lead-sheet suffix a display prints; two of them (<code class="docutils literal notranslate"><span class="pre">mMaj7</span></code>,
+<code class="docutils literal notranslate"><span class="pre">augMaj7</span></code>) are not spellings <a class="reference internal" href="#chordsym.parse_chord" title="chordsym.parse_chord"><code class="xref py py-func docutils literal notranslate"><span class="pre">chordsym.parse_chord()</span></code></a> reads (it reads <code class="docutils literal notranslate"><span class="pre">mmaj7</span></code>,
+<code class="docutils literal notranslate"><span class="pre">augmaj7</span></code>), so do not feed it back.</p>
+<p>Raises ValueError for a name that is not one of the 17 qualities (<code class="xref py py-data docutils literal notranslate"><span class="pre">QUALITY_IDS</span></code>).</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="n">quality_info</span><span class="p">(</span><span class="s2">"sus4"</span><span class="p">)</span>
+</span><span data-line="2"><span class="go">{'intervals': [0, 5, 7], 'roles': ['1', '4', '5'], 'short': 'sus4', 'symbol': 'sus4', 'minorish': False, 'mark': 'sus4'}</span>
+</span><span data-line="3"><span class="gp">&gt;&gt;&gt; </span><span class="n">quality_info</span><span class="p">(</span><span class="s2">"nope"</span><span class="p">)</span>
+</span><span data-line="4"><span class="gt">Traceback (most recent call last):</span>
+</span><span data-line="5"><span class="c">...</span>
+</span><span data-line="6"><span class="gr">ValueError</span>: <span class="n">Unknown chord quality 'nope'; one of ('maj', 'min', 'dim', 'aug', '5', 'maj7', '7', 'min7', 'hdim7', 'dim7', 'minmaj7', 'augmaj7', 'sus2', 'sus4', 'maj6', 'min6', 'add9')</span>
+</span></pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="chordsym.respell">
 <span class="sig-prename descclassname"><span class="pre">chordsym.</span></span><span class="sig-name descname"><span class="pre">respell</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">symbol</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">flats</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/chordsym/transpose.html#respell"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#chordsym.respell" title="Link to this definition">#</a></dt>
 <dd><p><code class="docutils literal notranslate"><span class="pre">symbol</span></code> with the same pitches, its root and bass spelled with flats or sharps.</p>
@@ -426,7 +483,10 @@ each chord is moved by <a class="reference internal" href="#chordsym.transpose_c
 <tr class="row-odd"><td><p><a class="reference internal" href="chordsym.parse.html#module-chordsym.parse" title="chordsym.parse"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parse</span></code></a></p></td>
 <td><p>Read a chord symbol: is it one, what is its root and quality, which pitch classes it sounds.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="chordsym.transpose.html#module-chordsym.transpose" title="chordsym.transpose"><code class="xref py py-obj docutils literal notranslate"><span class="pre">transpose</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="chordsym.quality.html#module-chordsym.quality" title="chordsym.quality"><code class="xref py py-obj docutils literal notranslate"><span class="pre">quality</span></code></a></p></td>
+<td><p>The detailed quality of a chord: one of 17 (<code class="docutils literal notranslate"><span class="pre">maj7</span></code>, <code class="docutils literal notranslate"><span class="pre">min7</span></code>, <code class="docutils literal notranslate"><span class="pre">hdim7</span></code>, <code class="docutils literal notranslate"><span class="pre">sus4</span></code>, ...).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="chordsym.transpose.html#module-chordsym.transpose" title="chordsym.transpose"><code class="xref py py-obj docutils literal notranslate"><span class="pre">transpose</span></code></a></p></td>
 <td><p>Move chord symbols by semitones, spelled for the target key.</p></td>
 </tr>
 </tbody>
@@ -474,7 +534,7 @@ each chord is moved by <a class="reference internal" href="#chordsym.transpose_c
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=53b53b71"></script>
+      <script src="../_static/documentation_options.js?v=f7cdbf68"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

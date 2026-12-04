@@ -9,11 +9,13 @@
    .. autosummary::
    
       chord_function
+      chord_quality
       chord_tones
       estimate_key
       is_chord_token
       key_name
       parse_chord
+      quality_info
       respell
       slash_bass
       transpose_chord
@@ -35,4 +37,5 @@
    dialects
    keys
    parse
+   quality
    transpose
