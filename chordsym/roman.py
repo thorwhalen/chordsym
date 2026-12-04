@@ -6,8 +6,8 @@ marks a borrowed chord (``bVII``, ``bIII``). A minor key has two readings, chose
 bVII``), ``"relative"`` reads the minor key on its own natural-minor scale (``i III iv VI VII``).
 Case is major or minor; ``°``/``o`` diminished, ``ø`` half-diminished, ``+`` augmented,
 ``sus2``/``sus4`` suspended; then the extension (``7``, ``maj7``, ``6``, ``9``, ``add9``, ``11``,
-``13``). An inversion (``/3``) is ignored. Roots are spelled with the key's flats or sharps,
-and with flats for a flattened numeral.
+``13``). An inversion (``/3``) is ignored. Roots are spelled on the numeral's letter
+(``vii°`` in D minor is ``C#dim``, ``bII`` in C is ``Db``), from the key name as given.
 
 >>> [realise(n, "G") for n in "I V vi IV".split()]
 ['G', 'D', 'Em', 'C']
@@ -37,10 +37,15 @@ _MINOR_REFERENCES = _grammar.ROMAN_MINOR_REFERENCES
 _MARK_QUALITY = {"°": "dim", "o": "dim", "+": "aug"}
 
 
-def _as_key(key: Key | str) -> Key:
-    """``key`` as a :class:`Key`: ``"G"``, ``"Bb"``, ``"F#m"``; a ValueError for anything else."""
+def _as_key(key: Key | str) -> tuple[Key, str]:
+    """``(Key, tonic name)`` of a Key or a key name (``"G"``, ``"Bb"``, ``"F#m"``).
+
+    The tonic keeps the spelling it was given; a Key's is spelled by :func:`uses_flats`.
+    A ValueError for anything else.
+    """
     if isinstance(key, Key):
-        return key
+        names = _grammar.FLAT_NAMES if uses_flats(key) else _grammar.SHARP_NAMES
+        return key, names[key.tonic]
     match = (
         _KEY_NAME_RE.fullmatch(key.strip().replace("\u266d", "b").replace("\u266f", "#"))
         if isinstance(key, str)
@@ -52,7 +57,26 @@ def _as_key(key: Key | str) -> Key:
         )
     letter, accidental, minor = match.groups()
     tonic = (_grammar.PITCH_CLASSES[letter] + _grammar.ACCIDENTALS[accidental]) % 12
-    return Key(tonic, minor == "m")
+    return Key(tonic, minor == "m"), letter + accidental
+
+
+_LETTERS = "CDEFGAB"
+#: Spellings a natural-letter key avoids (it writes ``E``, not ``Fb``).
+_AWKWARD = ("Fb", "Cb", "E#", "B#")
+
+
+def _spell_root(tonic_name: str, index: int, pitch_class: int, *, flats: bool) -> str:
+    """The root ``index`` letters above the tonic's, spelled on that letter (``C#`` in D minor).
+
+    Falls back to the key's flat or sharp names for a double accidental, and for ``Fb``, ``Cb``,
+    ``E#``, ``B#`` unless the key's own tonic has an accidental.
+    """
+    letter = _LETTERS[(_LETTERS.index(tonic_name[0]) + index) % 7]
+    offset = (pitch_class - _grammar.PITCH_CLASSES[letter] + 6) % 12 - 6
+    name = letter + {-1: "b", 0: "", 1: "#"}.get(offset, "?")
+    if "?" not in name and (len(tonic_name) > 1 or name not in _AWKWARD):
+        return name
+    return (_grammar.FLAT_NAMES if flats else _grammar.SHARP_NAMES)[pitch_class]
 
 
 def realise(
@@ -66,6 +90,8 @@ def realise(
 
     >>> realise("I", "D"), realise("bVII", "D"), realise("ii°", "C"), realise("V7sus4", "C")
     ('D', 'C', 'Ddim', 'G7sus4')
+    >>> realise("vii°", "Dm"), realise("I", "F#"), realise("V/V", "C")
+    ('C#dim', 'F#', None)
     >>> realise("i", "Am"), realise("bVII", "Gm"), realise("bVII", "Gm", minor_reference="relative")
     ('Am', 'F', 'E')
     """
@@ -73,7 +99,7 @@ def realise(
         raise ValueError(
             f"minor_reference must be one of {_MINOR_REFERENCES}, not {minor_reference!r}"
         )
-    key = _as_key(key)
+    key, tonic_name = _as_key(key)
     match = _ROMAN_RE.fullmatch(token.strip())
     if match is None:
         return None
@@ -81,15 +107,16 @@ def realise(
     scale = _grammar.ROMAN_SCALES[
         "natural_minor" if key.minor and minor_reference == "relative" else "major"
     ]
-    degree = scale[_NUMERAL_DEGREE[numeral.lower()]] + _ACCIDENTAL[accidental]
+    index = _NUMERAL_DEGREE[numeral.lower()]
+    degree = scale[index] + _ACCIDENTAL[accidental]
     if mark and tail:  # one suspension at most
         return None
     suffix = _suffix(numeral.islower(), mark or tail, extension)
     if suffix is None:
         return None
     flats = uses_flats(key) or _ACCIDENTAL[accidental] < 0
-    names = _grammar.FLAT_NAMES if flats else _grammar.SHARP_NAMES
-    symbol = names[(key.tonic + degree) % 12] + suffix
+    root = _spell_root(tonic_name, index, (key.tonic + degree) % 12, flats=flats)
+    symbol = root + suffix
     return symbol if is_chord_token(symbol) else None
 
 

@@ -22,10 +22,13 @@ const KEY_NAME_RE = whole("key_name");
 const NUMERAL_DEGREE: Record<string, number> = { i: 0, ii: 1, iii: 2, iv: 3, v: 4, vi: 5, vii: 6 };
 const ACCIDENTAL: Record<string, number> = { b: -1, "♭": -1, "#": 1, "♯": 1, "": 0 };
 
-/** A key name ("G", "Bb", "F#m") as a Key; RangeError (Python: ValueError) for anything else. */
-function asKey(key: Key | string): Key {
-  if (typeof key !== "string") return checkKey(key);
-  const match = KEY_NAME_RE.exec(strip(key).replace("♭", "b").replace("♯", "#"));
+/** A Key and its tonic's name: as given for a key name, spelled by `usesFlats` for a Key. */
+function asKey(key: Key | string): [Key, string] {
+  if (typeof key !== "string") {
+    const checked = checkKey(key);
+    return [checked, (usesFlats(checked) ? FLAT_NAMES : SHARP_NAMES)[checked.tonic]!];
+  }
+  const match = KEY_NAME_RE.exec(strip(key).replace("\u266d", "b").replace("\u266f", "#"));
   if (match === null) {
     throw new RangeError(
       `chordsym: not a key: ${JSON.stringify(key)} (expected a Key or a name like 'G', 'Bb', 'F#m')`,
@@ -33,7 +36,22 @@ function asKey(key: Key | string): Key {
   }
   const [, letter = "", accidental = "", minor = ""] = match;
   const tonic = mod((PITCH_CLASSES as Record<string, number>)[letter]! + (ACCIDENTALS as Record<string, number>)[accidental]!, 12);
-  return makeKey(tonic, minor === "m");
+  return [makeKey(tonic, minor === "m"), letter + accidental];
+}
+
+const LETTERS = "CDEFGAB";
+/** Spellings a natural-letter key avoids (it writes E, not Fb). */
+const AWKWARD = ["Fb", "Cb", "E#", "B#"];
+
+/** The root `index` letters above the tonic's, spelled on that letter (Python `_spell_root`). */
+function spellRoot(tonicName: string, index: number, pitchClass: number, flats: boolean): string {
+  const letter = LETTERS[(LETTERS.indexOf(tonicName[0]!) + index) % 7]!;
+  const offset = mod(pitchClass - (PITCH_CLASSES as Record<string, number>)[letter]! + 6, 12) - 6;
+  if (offset >= -1 && offset <= 1) {
+    const name = letter + (offset === -1 ? "b" : offset === 1 ? "#" : "");
+    if (tonicName.length > 1 || !AWKWARD.includes(name)) return name;
+  }
+  return (flats ? FLAT_NAMES : SHARP_NAMES)[pitchClass]!;
 }
 
 /** The chord-symbol suffix of a numeral's case, mark and extension; null if there is none. */
@@ -64,16 +82,17 @@ export function realise(
       `chordsym: minorReference must be one of ${ROMAN_MINOR_REFERENCES.join(", ")}, not ${JSON.stringify(minorReference)}`,
     );
   }
-  const resolved = asKey(key);
+  const [resolved, tonicName] = asKey(key);
   const match = ROMAN_RE.exec(strip(token));
   if (match === null) return null;
   const [, accidental = "", numeral = "", mark = "", extension = "", tail = ""] = match;
   if (mark && tail) return null; // one suspension at most
   const scale = ROMAN_SCALES[resolved.minor && minorReference === "relative" ? "natural_minor" : "major"];
-  const degree = scale[NUMERAL_DEGREE[numeral.toLowerCase()]!]! + ACCIDENTAL[accidental]!;
+  const index = NUMERAL_DEGREE[numeral.toLowerCase()]!;
+  const degree = scale[index]! + ACCIDENTAL[accidental]!;
   const suffix = suffixOf(numeral === numeral.toLowerCase(), mark || tail, extension);
   if (suffix === null) return null;
   const flats = usesFlats(resolved) || ACCIDENTAL[accidental]! < 0;
-  const symbol = (flats ? FLAT_NAMES : SHARP_NAMES)[mod(resolved.tonic + degree, 12)]! + suffix;
+  const symbol = spellRoot(tonicName, index, mod(resolved.tonic + degree, 12), flats) + suffix;
   return isChordToken(symbol) ? symbol : null;
 }

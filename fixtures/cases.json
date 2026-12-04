@@ -4481,7 +4481,7 @@
   {"fn": "realise", "args": ["♯IV°", "C"], "expected": "F#dim"},
   {"fn": "realise", "args": ["V/3", "C"], "expected": "G"},
   {"fn": "realise", "args": ["V7/5", "C"], "expected": "G7"},
-  {"fn": "realise", "args": ["I", "F#"], "expected": "Gb"},
+  {"fn": "realise", "args": ["I", "F#"], "expected": "F#"},
   {"fn": "realise", "args": ["I", "Db"], "expected": "Db"},
   {"fn": "realise", "args": ["V", "Gb"], "expected": "Db"},
   {"fn": "realise", "args": ["ii", "F#m"], "expected": "G#m"},
@@ -4502,6 +4502,19 @@
   {"fn": "realise", "args": ["V", "H"], "expected": {"$raises": "ValueError"}},
   {"fn": "realise", "args": ["V", "Cm7"], "expected": {"$raises": "ValueError"}},
   {"fn": "realise", "args": ["V", ""], "expected": {"$raises": "ValueError"}},
-  {"fn": "realise", "args": ["V", "C"], "kwargs": {"minor_reference": "sideways"}, "expected": {"$raises": "ValueError"}}
+  {"fn": "realise", "args": ["V", "C"], "kwargs": {"minor_reference": "sideways"}, "expected": {"$raises": "ValueError"}},
+  {"fn": "realise", "args": ["vii°7", "Dm"], "expected": "C#dim7"},
+  {"fn": "realise", "args": ["VII", "Dm"], "expected": "C#"},
+  {"fn": "realise", "args": ["#iv°7", "Dm"], "expected": "G#dim7"},
+  {"fn": "realise", "args": ["vii°", "Gm"], "expected": "F#dim"},
+  {"fn": "realise", "args": ["#VII", "Gm"], "kwargs": {"minor_reference": "relative"}, "expected": "F#"},
+  {"fn": "realise", "args": ["#V", "F"], "expected": "C#"},
+  {"fn": "realise", "args": ["#I", "F"], "expected": "F#"},
+  {"fn": "realise", "args": ["IV", "Cb"], "expected": "Fb"},
+  {"fn": "realise", "args": ["V7", "D#m"], "expected": "A#7"},
+  {"fn": "realise", "args": ["V/V", "C"], "expected": null},
+  {"fn": "realise", "args": ["V7/V", "C"], "expected": null},
+  {"fn": "realise", "args": ["V/", "C"], "expected": null},
+  {"fn": "realise", "args": ["IV∆7", "C"], "expected": "Fmaj7"}
  ]
 }

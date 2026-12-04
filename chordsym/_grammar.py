@@ -79,13 +79,14 @@ PATTERNS: dict[str, tuple[str, str]] = {
     "key_name": (r"([A-G])([#b]?)(m?)", ""),
     # A Roman-numeral chord (used with a whole-string match): accidental, numeral (case is
     # major or minor), a mark (diminished, half-diminished, augmented, suspended), an
-    # extension, a suspension after it (``V7sus4``), and an inversion (``/3``, ignored).
+    # extension, a suspension after it (``V7sus4``), and an inversion (``/3``, ignored; ``V/V`` is not
+    # one).
     # Groups: accidental, numeral, mark, extension, trailing suspension.
     "roman": (
         r"([b#\u266d\u266f]?)(VII|VI|IV|V|III|II|I|vii|vi|iv|v|iii|ii|i)"
         r"(\u00b0|o|\u00f8|\+|sus[24]?)?"
-        r"(maj7|M7|\u03947?|7|6|9|add9|11|13)?(sus[24]?)?(?:/.*)?",
-        "s",
+        r"(maj7|M7|[\u0394\u2206]7?|7|6|9|add9|11|13)?(sus[24]?)?(?:/[0-9]+)?",
+        "",
     ),
     # A Harte label (used with a whole-string match): lead, root letter, accidental, then
     # ``:shorthand`` with an optional ``(interval list)``, then an optional ``/degree``
@@ -260,6 +261,8 @@ ROMAN_EXTENSIONS = {
     "M7": "maj7",
     "\u03947": "maj7",
     "\u0394": "maj7",
+    "\u22067": "maj7",
+    "\u2206": "maj7",
     "6": "6",
     "9": "9",
     "add9": "add9",
