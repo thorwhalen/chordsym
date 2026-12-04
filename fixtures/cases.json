@@ -4416,6 +4416,9 @@
   {"fn": "quality_info", "args": ["min6"], "expected": {"intervals": [0, 3, 7, 9], "roles": ["1", "b3", "5", "6"], "short": "m6", "symbol": "m6", "minorish": true, "mark": "6"}},
   {"fn": "quality_info", "args": ["add9"], "expected": {"intervals": [0, 2, 4, 7], "roles": ["1", "9", "3", "5"], "short": "add9", "symbol": "add9", "minorish": false, "mark": "add9"}},
   {"fn": "quality_info", "args": ["nope"], "expected": {"$raises": "ValueError"}},
-  {"fn": "quality_info", "args": ["constructor"], "expected": {"$raises": "ValueError"}}
+  {"fn": "quality_info", "args": ["constructor"], "expected": {"$raises": "ValueError"}},
+  {"fn": "chord_quality", "args": ["C-7b5"], "expected": "hdim7"},
+  {"fn": "chord_quality", "args": ["C-(b5)"], "expected": "dim"},
+  {"fn": "chord_quality", "args": ["Cm7b5"], "expected": "hdim7"}
  ]
 }

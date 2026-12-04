@@ -30,6 +30,10 @@ def _json(value):
 def quality_info(quality: str) -> dict:
     """The table row of ``quality``: ``intervals``, ``roles``, ``short``, ``symbol``, ``minorish``, ``mark``.
 
+    ``symbol`` is the lead-sheet suffix a display prints; two of them (``mMaj7``,
+    ``augMaj7``) are not spellings :func:`chordsym.parse_chord` reads (it reads ``mmaj7``,
+    ``augmaj7``), so do not feed it back.
+
     Raises ValueError for a name that is not one of the 17 qualities (:data:`QUALITY_IDS`).
 
     >>> quality_info("sus4")
@@ -56,7 +60,8 @@ def chord_quality(symbol: str, *, dialect: str | Dialect = "default") -> str | N
     so ``C9`` and ``C13`` are ``7``, ``Cmaj9`` is ``maj7``, ``C7b5`` is ``7``, ``Cm9`` is
     ``min7``, ``Cm6/9`` is ``min6``, ``C6/9`` is ``maj6``, ``C7sus4`` is ``sus4``, ``Cm(add9)``
     is ``min``. An augmented seventh (``C+7``) is ``aug``, since the table has no
-    ``aug7``. A bass note is ignored, as in :func:`chordsym.parse_chord`.
+    ``aug7``. A minor chord with a flat fifth (``C-7b5``) is ``hdim7``, or ``dim`` without a
+    seventh. A bass note is ignored, as in :func:`chordsym.parse_chord`.
 
     >>> [chord_quality(c) for c in ("C", "Cm", "C°", "C+", "C5", "CΔ7", "C7", "Cm7", "Cø", "Co7")]
     ['maj', 'min', 'dim', 'aug', '5', 'maj7', '7', 'min7', 'hdim7', 'dim7']
@@ -82,6 +87,8 @@ def chord_quality(symbol: str, *, dialect: str | Dialect = "default") -> str | N
             return "dim7"
         return "hdim7" if 10 in degrees or "ø" in rest else "dim"
     if coarse == "minor":
+        if 6 in degrees and 7 not in degrees:  # Cm7b5 spelled C-7b5: a diminished fifth
+            return "hdim7" if 10 in degrees else "dim"
         if 11 in degrees:
             return "minmaj7"
         if 10 in degrees:

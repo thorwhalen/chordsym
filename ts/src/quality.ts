@@ -58,6 +58,8 @@ export function chordQuality(symbol: string, options: DialectOptions = {}): Qual
     return degrees.has(10) || rest.includes("ø") ? "hdim7" : "dim";
   }
   if (coarse === "minor") {
+    // Cm7b5 spelled C-7b5: a diminished fifth
+    if (degrees.has(6) && !degrees.has(7)) return degrees.has(10) ? "hdim7" : "dim";
     if (degrees.has(11)) return "minmaj7";
     if (degrees.has(10)) return "min7";
     return degrees.has(9) ? "min6" : "min";
