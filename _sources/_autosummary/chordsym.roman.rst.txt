@@ -1,0 +1,12 @@
+chordsym.roman
+==============
+
+.. automodule:: chordsym.roman
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      realise
+   

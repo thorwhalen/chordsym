@@ -16,6 +16,7 @@
       key_name
       parse_chord
       quality_info
+      realise
       respell
       slash_bass
       transpose_chord
@@ -38,4 +39,5 @@
    keys
    parse
    quality
+   roman
    transpose

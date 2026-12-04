@@ -1,4 +1,4 @@
-> built 2026-12-04 21:58 UTC from 1691183 (main) · chordsym 0.0.9. Details: build_info.json
+> built 2026-12-04 22:13 UTC from 72407f5 (main) · chordsym 0.0.10. Details: build_info.json
 
 # index.html.md
 
@@ -9,13 +9,15 @@
 Chord symbols without dependencies (standard library only): is this token a chord, which root and quality, which pitch classes, which key does a song’s chord list suggest, and how do the chords read moved by N semitones.
 
 ```python
->>> from chordsym import parse_chord, chord_tones, chord_quality, quality_info, transpose_chord, respell, transposition_table, estimate_key
+>>> from chordsym import parse_chord, chord_tones, chord_quality, quality_info, transpose_chord, realise, respell, transposition_table, estimate_key
 >>> parse_chord("F#m7"), chord_tones("Cmaj7")
 ((6, 'minor'), (0, 4, 7, 11))
 >>> transpose_chord("C/E", 3, flats=True)
 'Eb/G'
 >>> chord_quality("Bm7b5"), quality_info("hdim7")["intervals"]  # 17 detailed qualities; parse_chord stays coarse
 ('hdim7', [0, 3, 6, 10])
+>>> realise("vi", "G"), realise("bVII", "D")  # a Roman numeral as a chord symbol in a key
+('Em', 'C')
 >>> respell("D#m7", flats=True)  # same pitches, other spelling (also transpose_chord(..., 0, flats=True))
 'Ebm7'
 >>> transposition_table(["G", "D", "Em", "C"], 3)["chords"]
@@ -197,6 +199,7 @@ chordsym: chord symbols without dependencies — parse, pitch classes, keys, tra
 | [`key_name`](_autosummary/chordsym.html.md#chordsym.key_name)(key, \*[, flats])                         | `"G"`, `"Bb"`, `"F#m"`: the key spelled as its tonic chord.                              |
 | [`parse_chord`](_autosummary/chordsym.html.md#chordsym.parse_chord)(symbol, \*[, dialect])                 | `(root pitch class, quality)`, or None for what is not a chord.                          |
 | [`quality_info`](_autosummary/chordsym.html.md#chordsym.quality_info)(quality)                              | The table row of `quality`: `intervals`, `roles`, `short`, `symbol`, `minorish`, `mark`. |
+| [`realise`](_autosummary/chordsym.html.md#chordsym.realise)(token, key, \*[, minor_reference])         | The chord symbol of Roman numeral `token` in `key`; None if `token` is not a numeral.    |
 | [`respell`](_autosummary/chordsym.html.md#chordsym.respell)(symbol, \*, flats)                         | `symbol` with the same pitches, its root and bass spelled with flats or sharps.          |
 | [`slash_bass`](_autosummary/chordsym.html.md#chordsym.slash_bass)(symbol, \*[, dialect])                  | The bass pitch class of a slash chord, or None (not a chord, or no bass).                |
 | [`transpose_chord`](_autosummary/chordsym.html.md#chordsym.transpose_chord)(symbol, semitones, \*[, flats])    | `symbol` moved by `semitones`: root and bass move, the rest is kept as written.          |
@@ -369,6 +372,26 @@ ValueError: Unknown chord quality 'nope'; one of ('maj', 'min', 'dim', 'aug', '5
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
+### chordsym.realise(token, key, , minor_reference='parallel')
+
+The chord symbol of Roman numeral `token` in `key`; None if `token` is not a numeral.
+
+`key` is a [`Key`](_autosummary/chordsym.html.md#chordsym.Key) or a key name (`"G"`, `"Bb"`, `"F#m"`). `minor_reference`
+only changes how a *minor* key reads (see the module docstring). A ValueError for a
+key that is not one or an unknown `minor_reference`.
+
+```pycon
+>>> realise("I", "D"), realise("bVII", "D"), realise("ii°", "C"), realise("V7sus4", "C")
+('D', 'C', 'Ddim', 'G7sus4')
+>>> realise("vii°", "Dm"), realise("I", "F#"), realise("V/V", "C")
+('C#dim', 'F#', None)
+>>> realise("i", "Am"), realise("bVII", "Gm"), realise("bVII", "Gm", minor_reference="relative")
+('Am', 'F', 'E')
+```
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
+
 ### chordsym.respell(symbol, , flats)
 
 `symbol` with the same pitches, its root and bass spelled with flats or sharps.
@@ -461,6 +484,7 @@ Whether chords in `key` are spelled with flats (Bb, Eb) rather than sharps.
 | [`keys`](_autosummary/chordsym.keys.html.md#module-chordsym.keys)           | What a chord does in a key: estimate a song's key from its chords, label chords by function. |
 | [`parse`](_autosummary/chordsym.parse.html.md#module-chordsym.parse)         | Read a chord symbol: is it one, what is its root and quality, which pitch classes it sounds. |
 | [`quality`](_autosummary/chordsym.quality.html.md#module-chordsym.quality)     | The detailed quality of a chord: one of 17 (`maj7`, `min7`, `hdim7`, `sus4`, ...).           |
+| [`roman`](_autosummary/chordsym.roman.html.md#module-chordsym.roman)         | Realise a Roman numeral as a chord symbol in a key: `realise("vi", "G") == "Em"`.            |
 | [`transpose`](_autosummary/chordsym.transpose.html.md#module-chordsym.transpose) | Move chord symbols by semitones, spelled for the target key.                                 |
 
 
@@ -731,6 +755,60 @@ ValueError: Unknown chord quality 'nope'; one of ('maj', 'min', 'dim', 'aug', '5
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
 
+# _autosummary/chordsym.roman.html.md
+
+# chordsym.roman
+
+Realise a Roman numeral as a chord symbol in a key: `realise("vi", "G") == "Em"`.
+
+Numerals are chromatic: the degree is read on the major scale in every key and an accidental
+marks a borrowed chord (`bVII`, `bIII`). A minor key has two readings, chosen by
+`minor_reference`: `"parallel"` (the default) keeps the major scale (`i bIII iv bVI
+bVII`), `"relative"` reads the minor key on its own natural-minor scale (`i III iv VI VII`).
+Case is major or minor; `°`/`o` diminished, `ø` half-diminished, `+` augmented,
+`sus2`/`sus4` suspended; then the extension (`7`, `maj7`, `6`, `9`, `add9`, `11`,
+`13`). An inversion (`/3`) is ignored. Roots are spelled on the numeral’s letter
+(`vii°` in D minor is `C#dim`, `bII` in C is `Db`), from the key name as given.
+
+```pycon
+>>> [realise(n, "G") for n in "I V vi IV".split()]
+['G', 'D', 'Em', 'C']
+>>> [realise(n, "Bb") for n in "ii7 V7 Imaj7 viiø7".split()]
+['Cm7', 'F7', 'Bbmaj7', 'Am7b5']
+>>> [realise(n, "Bm") for n in "V bVI bIII".split()]
+['F#', 'G', 'D']
+>>> [realise(n, "Am", minor_reference="relative") for n in "i III iv VI VII".split()]
+['Am', 'C', 'Dm', 'F', 'G']
+>>> realise("Bridge", "C") is None
+True
+```
+
+### Functions
+
+| [`realise`](_autosummary/chordsym.roman.html.md#chordsym.roman.realise)(token, key, \*[, minor_reference])   | The chord symbol of Roman numeral `token` in `key`; None if `token` is not a numeral.   |
+|-----------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------|
+
+### chordsym.roman.realise(token, key, , minor_reference='parallel')
+
+The chord symbol of Roman numeral `token` in `key`; None if `token` is not a numeral.
+
+`key` is a `Key` or a key name (`"G"`, `"Bb"`, `"F#m"`). `minor_reference`
+only changes how a *minor* key reads (see the module docstring). A ValueError for a
+key that is not one or an unknown `minor_reference`.
+
+```pycon
+>>> realise("I", "D"), realise("bVII", "D"), realise("ii°", "C"), realise("V7sus4", "C")
+('D', 'C', 'Ddim', 'G7sus4')
+>>> realise("vii°", "Dm"), realise("I", "F#"), realise("V/V", "C")
+('C#dim', 'F#', None)
+>>> realise("i", "Am"), realise("bVII", "Gm"), realise("bVII", "Gm", minor_reference="relative")
+('Am', 'F', 'E')
+```
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
+
+
 # _autosummary/chordsym.transpose.html.md
 
 # chordsym.transpose
@@ -843,7 +921,7 @@ Whether chords in `key` are spelled with flats (Bb, Eb) rather than sharps.
 
 # About this build
 
-This documentation was built on **2026-12-04 21:58 UTC** from commit <a href="https://github.com/thorwhalen/chordsym/commit/1691183305e8ee384d030447d61ecec29baa28dd"><code>1691183</code></a> on branch <code>main</code>, for **chordsym 0.0.9** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-04 22:13 UTC** from commit <a href="https://github.com/thorwhalen/chordsym/commit/72407f53f542288fe33da2ce01a167db0e1d2d00"><code>72407f5</code></a> on branch <code>main</code>, for **chordsym 0.0.10** (from <code>pyproject.toml</code>).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -852,7 +930,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                                                                                                                                            |
 |---------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/thorwhalen/chordsym/commit/1691183305e8ee384d030447d61ecec29baa28dd"><code>1691183305e8ee384d030447d61ecec29baa28dd</code></a> |
+| Commit              | <a href="https://github.com/thorwhalen/chordsym/commit/72407f53f542288fe33da2ce01a167db0e1d2d00"><code>72407f53f542288fe33da2ce01a167db0e1d2d00</code></a> |
 | Branch              | <code>main</code>                                                                                                                                          |
 | Tags at this commit | none                                                                                                                                                       |
 | Working tree        | clean                                                                                                                                                      |
@@ -863,9 +941,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>thorwhalen/chordsym</code>                                                           |
-| Run          | <a href="https://github.com/thorwhalen/chordsym/actions/runs/47433444350">47433444350</a>  |
+| Run          | <a href="https://github.com/thorwhalen/chordsym/actions/runs/47435939269">47435939269</a>  |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>1691183305e8ee384d030447d61ecec29baa28dd</code> (in the history of the built commit) |
+| Event commit | <code>72407f53f542288fe33da2ce01a167db0e1d2d00</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -890,13 +968,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/chordsym/0.0.9/">0.0.9</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/chordsym/0.0.10/">0.0.10</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/chordsym && cd chordsym
-git checkout 1691183305e8ee384d030447d61ecec29baa28dd
+git checkout 72407f53f542288fe33da2ce01a167db0e1d2d00
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

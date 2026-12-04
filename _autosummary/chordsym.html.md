@@ -21,6 +21,7 @@ chordsym: chord symbols without dependencies — parse, pitch classes, keys, tra
 | [`key_name`](#chordsym.key_name)(key, \*[, flats])                         | `"G"`, `"Bb"`, `"F#m"`: the key spelled as its tonic chord.                              |
 | [`parse_chord`](#chordsym.parse_chord)(symbol, \*[, dialect])                 | `(root pitch class, quality)`, or None for what is not a chord.                          |
 | [`quality_info`](#chordsym.quality_info)(quality)                              | The table row of `quality`: `intervals`, `roles`, `short`, `symbol`, `minorish`, `mark`. |
+| [`realise`](#chordsym.realise)(token, key, \*[, minor_reference])         | The chord symbol of Roman numeral `token` in `key`; None if `token` is not a numeral.    |
 | [`respell`](#chordsym.respell)(symbol, \*, flats)                         | `symbol` with the same pitches, its root and bass spelled with flats or sharps.          |
 | [`slash_bass`](#chordsym.slash_bass)(symbol, \*[, dialect])                  | The bass pitch class of a slash chord, or None (not a chord, or no bass).                |
 | [`transpose_chord`](#chordsym.transpose_chord)(symbol, semitones, \*[, flats])    | `symbol` moved by `semitones`: root and bass move, the rest is kept as written.          |
@@ -193,6 +194,26 @@ ValueError: Unknown chord quality 'nope'; one of ('maj', 'min', 'dim', 'aug', '5
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
+### chordsym.realise(token, key, , minor_reference='parallel')
+
+The chord symbol of Roman numeral `token` in `key`; None if `token` is not a numeral.
+
+`key` is a [`Key`](#chordsym.Key) or a key name (`"G"`, `"Bb"`, `"F#m"`). `minor_reference`
+only changes how a *minor* key reads (see the module docstring). A ValueError for a
+key that is not one or an unknown `minor_reference`.
+
+```pycon
+>>> realise("I", "D"), realise("bVII", "D"), realise("ii°", "C"), realise("V7sus4", "C")
+('D', 'C', 'Ddim', 'G7sus4')
+>>> realise("vii°", "Dm"), realise("I", "F#"), realise("V/V", "C")
+('C#dim', 'F#', None)
+>>> realise("i", "Am"), realise("bVII", "Gm"), realise("bVII", "Gm", minor_reference="relative")
+('Am', 'F', 'E')
+```
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
+
 ### chordsym.respell(symbol, , flats)
 
 `symbol` with the same pitches, its root and bass spelled with flats or sharps.
@@ -285,4 +306,5 @@ Whether chords in `key` are spelled with flats (Bb, Eb) rather than sharps.
 | [`keys`](chordsym.keys.html.md#module-chordsym.keys)           | What a chord does in a key: estimate a song's key from its chords, label chords by function. |
 | [`parse`](chordsym.parse.html.md#module-chordsym.parse)         | Read a chord symbol: is it one, what is its root and quality, which pitch classes it sounds. |
 | [`quality`](chordsym.quality.html.md#module-chordsym.quality)     | The detailed quality of a chord: one of 17 (`maj7`, `min7`, `hdim7`, `sus4`, ...).           |
+| [`roman`](chordsym.roman.html.md#module-chordsym.roman)         | Realise a Roman numeral as a chord symbol in a key: `realise("vi", "G") == "Em"`.            |
 | [`transpose`](chordsym.transpose.html.md#module-chordsym.transpose) | Move chord symbols by semitones, spelled for the target key.                                 |

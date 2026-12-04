@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-04T21:58:08Z",
+  "built_at": "2026-12-04T22:13:43Z",
   "package": {
     "name": "chordsym",
-    "version": "0.0.9",
+    "version": "0.0.10",
     "display_name": "chordsym",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "1691183305e8ee384d030447d61ecec29baa28dd",
-    "short_commit": "1691183",
+    "commit": "72407f53f542288fe33da2ce01a167db0e1d2d00",
+    "short_commit": "72407f5",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/chordsym",
-    "commit_url": "https://github.com/thorwhalen/chordsym/commit/1691183305e8ee384d030447d61ecec29baa28dd",
+    "commit_url": "https://github.com/thorwhalen/chordsym/commit/72407f53f542288fe33da2ce01a167db0e1d2d00",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/chordsym",
-    "sha": "1691183305e8ee384d030447d61ecec29baa28dd",
+    "sha": "72407f53f542288fe33da2ce01a167db0e1d2d00",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "47433444350",
-    "run_url": "https://github.com/thorwhalen/chordsym/actions/runs/47433444350",
+    "run_id": "47435939269",
+    "run_url": "https://github.com/thorwhalen/chordsym/actions/runs/47435939269",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -55,16 +55,16 @@
     "docs_dir": "docsrc"
   },
   "site": {
-    "modules_documented": 6,
-    "objects_documented": 36
+    "modules_documented": 7,
+    "objects_documented": 38
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.9",
+    "latest": "0.0.10",
     "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/chordsym && cd chordsym\ngit checkout 1691183305e8ee384d030447d61ecec29baa28dd\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/chordsym && cd chordsym\ngit checkout 72407f53f542288fe33da2ce01a167db0e1d2d00\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": true,
