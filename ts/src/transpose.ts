@@ -67,6 +67,9 @@ export function transposeChord(
 
 /** `symbol` with the same pitches, its root and bass spelled with flats or sharps. */
 export function respell(symbol: string, options: { flats: boolean }): string {
+  if (typeof options?.flats !== "boolean") {
+    throw new TypeError(`chordsym: flats must be a boolean, not ${options?.flats}`);
+  }
   return transposeChord(symbol, 0, { flats: options.flats });
 }
 
@@ -97,9 +100,11 @@ export function transpositionTable(
   const key = options.key ? checkKey(options.key) : estimateKey(list, { dialect });
   const target = key ? makeKey(mod(key.tonic + semitones, 12), key.minor) : null;
   const flats = usesFlats(target);
+  // a whole number of octaves keeps every chord as written (flats: null)
+  const tableFlats = mod(semitones, 12) === 0 ? null : flats;
   const chords = new Map<string, string>();
   for (const symbol of list) {
-    if (!chords.has(symbol)) chords.set(symbol, transposeChord(symbol, semitones, { flats: mod(semitones, 12) === 0 ? null : flats }));
+    if (!chords.has(symbol)) chords.set(symbol, transposeChord(symbol, semitones, { flats: tableFlats }));
   }
   return { semitones, key: target ? keyName(target) : "", chords };
 }

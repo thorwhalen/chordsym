@@ -4348,6 +4348,10 @@
   {"fn": "transpose_chord", "args": ["Eb", 0], "expected": "Eb"},
   {"fn": "respell", "args": ["A#m7/G#"], "kwargs": {"flats": true}, "expected": "Bbm7/Ab"},
   {"fn": "respell", "args": ["Bbm7"], "kwargs": {"flats": false}, "expected": "A#m7"},
-  {"fn": "respell", "args": ["N.C."], "kwargs": {"flats": true}, "expected": "N.C."}
+  {"fn": "respell", "args": ["N.C."], "kwargs": {"flats": true}, "expected": "N.C."},
+  {"fn": "transpose_chord", "args": ["Eb", 12], "kwargs": {"flats": null}, "expected": "Eb"},
+  {"fn": "respell", "args": ["Eb"], "kwargs": {"flats": null}, "expected": {"$raises": "TypeError"}},
+  {"fn": "transposition_table", "args": [["Eb", "Bbm7/Ab", "C"], 12], "expected": {"semitones": 12, "key": "C", "chords": [["Eb", "Eb"], ["Bbm7/Ab", "Bbm7/Ab"], ["C", "C"]]}},
+  {"fn": "transposition_table", "args": [["F#", "D#m/C#"], -12], "expected": {"semitones": -12, "key": "Ebm", "chords": [["F#", "F#"], ["D#m/C#", "D#m/C#"]]}}
  ]
 }

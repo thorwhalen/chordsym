@@ -105,6 +105,8 @@ def respell(symbol: str, *, flats: bool) -> str:
     >>> respell("Am", flats=True), respell("N.C.", flats=True)
     ('Am', 'N.C.')
     """
+    if not isinstance(flats, bool):
+        raise TypeError(f"flats must be a bool, not {flats!r}")
     return transpose_chord(symbol, 0, flats=flats)
 
 
@@ -134,8 +136,9 @@ def transposition_table(
     target = Key((key.tonic + semitones) % 12, key.minor) if key else None
     flats = uses_flats(target)
     # a whole number of octaves keeps every chord as written (``flats=None``)
+    table_flats = flats if semitones % 12 else None
     chords = {
-        symbol: transpose_chord(symbol, semitones, flats=flats if semitones % 12 else None)
+        symbol: transpose_chord(symbol, semitones, flats=table_flats)
         for symbol in dict.fromkeys(symbols)
     }
     return {
