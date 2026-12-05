@@ -56,7 +56,16 @@ const NO_THIRD_RE = anywhere("no_third");
 const ALTERED_DOMINANT_RE = anywhere("altered_dominant");
 const ALTERED_PATTERN = new RegExp(PATTERNS.altered[0], "gu");
 /** Semitones above the root of each altered extension. */
-const ALTERED_SEMITONES: Record<string, number> = { b9: 1, "#9": 3, "#11": 6, b13: 8 };
+const ALTERED_SEMITONES: Record<string, number> = {
+  b9: 1,
+  "#9": 3,
+  "#11": 6,
+  b13: 8,
+  "-9": 1, // Brazilian 7-9, 7+9, 7+11, 7-13
+  "+9": 3,
+  "+11": 6,
+  "-13": 8,
+};
 const SPACES: ReadonlySet<number> = new Set(WHITESPACE);
 
 /**
@@ -173,7 +182,8 @@ export function chordTones(
   else if (MAJOR_SEVENTH_RE.test(rest)) intervals.push(11);
   else if (SEVENTH_RE.test(rest)) intervals.push(10);
   if (SIXTH_RE.test(rest) && !sixNine) intervals.push(9);
-  if (NINTH_RE.test(rest) && !intervals.includes(2)) intervals.push(2);
+  if (NINTH_RE.test(rest) && !intervals.includes(2) && !altered.some((i) => i === 1 || i === 3))
+    intervals.push(2);
   if (THIRTEENTH_RE.test(rest)) intervals.push(9); // the stacked 13 leaves the 11 out, as voiced
   else if (ELEVENTH_RE.test(rest)) intervals.push(5);
   if (ADDED_FOURTH_RE.test(rest)) intervals.push(5);

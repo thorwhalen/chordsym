@@ -41,7 +41,7 @@ PATTERNS: dict[str, tuple[str, str]] = {
         # quality; o7 = °7; Δ or ∆ = maj7, mΔ7 or -Δ7 = minor-major seventh
         r"(?:[Mm]aj|min|dim|aug|sus|add|[m\-]?[Δ∆]|ma(?=[0-9])|mi(?=[0-9])|m|M|\+|°|º|ø|o(?=7))?"
         r"[0-9]{0,2}[M+\-]?"  # extension: 7, 9, 13; Brazilian 7M, 7+, 5-
-        r"(?:sus[0-9]{0,2}|alt|(?:maj|M|add|dim|aug|no|m|b|#|\+|-)[0-9]{1,2}[+\-]?)*"  # b5, add9, 7alt
+        r"(?:sus[0-9]{0,2}|(?<=7)alt|(?:maj|M|add|dim|aug|no|m|b|#|\+|-)[0-9]{1,2}[+\-]?)*"  # b5, add9, 7alt
         r"(?:/(?:[#b]?[0-9]{1,2}[+\-#b]?|sus[0-9]{0,2}))*"  # stacked: 7/9, 5-/7, 7/sus4
         r"(?:(?:maj|add|dim|aug|no|m|b|#|\+|-)[0-9]{1,2}[+\-]?)*"  # alterations after one: 6/9b5
         r"(?:\([^()" + WS + r"]{1,10}\))*"  # parenthesised alterations: (#9), 7(4)(9)
@@ -70,10 +70,10 @@ PATTERNS: dict[str, tuple[str, str]] = {
     "seventh": (r"(?<!add)(7|9|11|13)", ""),
     "sixth": (r"(?<![0-9])6", ""),
     # A ninth: 9, add2, a bare 2 (``C2``), and the 11 and 13 stacked on it (not when added).
-    "ninth": (r"9|add2|^2(?![0-9])|(?<![0-9(])(?<!add)1[13]", ""),
+    "ninth": (r"9|add2|^2(?![0-9])|(?<![0-9(])(?<![0-9][+\-])(?<!add)1[13]", ""),
     # A stacked 11 (``C11``, ``Cm11``) and 13 (``C13``): not added (``add11``, ``(11)``).
-    "eleventh": (r"(?<![0-9(])(?<!add)11", ""),
-    "thirteenth": (r"(?<![0-9(])(?<!add)13", ""),
+    "eleventh": (r"(?<![0-9(])(?<![0-9][+\-])(?<!add)11", ""),
+    "thirteenth": (r"(?<![0-9(])(?<![0-9][+\-])(?<!add)13", ""),
     # An added fourth (``add4``, ``add11``, ``(4)``) and an added thirteenth.
     "added_fourth": (r"add(?:4|11)(?![0-9])|\((?:4|11)\)", ""),
     "added_thirteenth": (r"add13(?![0-9])|\(13\)", ""),
@@ -88,7 +88,7 @@ PATTERNS: dict[str, tuple[str, str]] = {
     # adding a tone. Group: the sign (``b`` and ``-`` lower it, ``#`` and ``+`` raise it).
     "altered_fifth": (r"((?<=[0-9])[+\-]|[b#])5(?![0-9])", ""),
     # An altered extension (b9, #9, #11, b13), with an ``add`` before it when added.
-    "altered": (r"(?:add)?([b#])(9|11|13)", ""),
+    "altered": (r"(?:add)?([b#]|(?<=[0-9])[+\-])(9|11|13)", ""),
     # Root, suffix, and a final /bass with what trails it (used with a whole-string match).
     # The bass is only a final ``/note`` (``D/F#``); a slash inside the extension
     # (``C6/9``, ``Bm5-/7``) belongs to the chord's suffix.

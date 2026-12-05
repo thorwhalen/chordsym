@@ -94,7 +94,7 @@ def chord_quality(symbol: str, *, dialect: str | Dialect = "default") -> str | N
         if 10 in degrees:
             return "min7"
         return "min6" if 9 in degrees else "min"
-    if 8 in degrees and 7 not in degrees:
+    if 8 in degrees and 7 not in degrees and 6 not in degrees:  # not 7alt
         return "augmaj7" if 11 in degrees else "aug"
     if 11 in degrees:
         return "maj7"

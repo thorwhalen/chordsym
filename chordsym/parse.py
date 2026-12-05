@@ -50,7 +50,16 @@ _SIX_NINE_SLASH_RE = re.compile(r"(?<=[^/\d])6/9(?!\d)")
 _SIX_NINE_RE = re.compile(r"(?<!\d)(?:69|6\(9\))(?!\d)")
 _ALTERED_FIFTH_RE = _grammar.compile_pattern("altered_fifth")
 #: Semitones above the root of each altered extension.
-_ALTERED_SEMITONES = {("b", "9"): 1, ("#", "9"): 3, ("#", "11"): 6, ("b", "13"): 8}
+_ALTERED_SEMITONES = {
+    ("b", "9"): 1,
+    ("#", "9"): 3,
+    ("#", "11"): 6,
+    ("b", "13"): 8,
+    ("-", "9"): 1,  # Brazilian 7-9, 7+9, 7+11, 7-13
+    ("+", "9"): 3,
+    ("+", "11"): 6,
+    ("-", "13"): 8,
+}
 _PITCH_CLASSES = _grammar.PITCH_CLASSES
 _ACCIDENTALS = _grammar.ACCIDENTALS
 
@@ -196,7 +205,7 @@ def chord_tones(
         intervals.append(10)
     if _SIXTH_RE.search(rest) and not six_nine:
         intervals.append(9)
-    if _NINTH_RE.search(rest) and 2 not in intervals:
+    if _NINTH_RE.search(rest) and 2 not in intervals and not {1, 3} & set(altered):
         intervals.append(2)
     if _THIRTEENTH_RE.search(rest):  # the stacked 13 leaves the 11 out, as voiced
         intervals.append(9)
