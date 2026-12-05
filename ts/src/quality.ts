@@ -64,7 +64,7 @@ export function chordQuality(symbol: string, options: DialectOptions = {}): Qual
     if (degrees.has(10)) return "min7";
     return degrees.has(9) ? "min6" : "min";
   }
-  if (degrees.has(8) && !degrees.has(7)) return degrees.has(11) ? "augmaj7" : "aug";
+  if (degrees.has(8) && !degrees.has(7) && !degrees.has(6)) return degrees.has(11) ? "augmaj7" : "aug";
   if (degrees.has(11)) return "maj7";
   if (degrees.has(10)) return "7";
   if (degrees.has(9)) return "maj6";

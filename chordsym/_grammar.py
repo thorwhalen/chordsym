@@ -19,7 +19,7 @@ Every pattern here must mean the same thing in Python's ``re`` and in a JavaScri
 by running the same cases on both sides.
 
 >>> sorted(PATTERNS)[:3]
-['altered', 'altered_fifth', 'chord']
+['added_fourth', 'added_thirteenth', 'altered']
 """
 
 import re
@@ -39,9 +39,9 @@ PATTERNS: dict[str, tuple[str, str]] = {
         r"[*.]{0,3}\(?"  # leading marks: *D, ...Dm6
         r"[A-G][#b]?"  # root
         # quality; o7 = °7; Δ or ∆ = maj7, mΔ7 or -Δ7 = minor-major seventh
-        r"(?:maj|min|dim|aug|sus|add|[m\-]?[Δ∆]|m|M|\+|°|º|ø|o(?=7))?"
+        r"(?:[Mm]aj|min|dim|aug|sus|add|[m\-]?[Δ∆]|ma(?=[0-9])|mi(?=[0-9])|m|M|\+|°|º|ø|o(?=7))?"
         r"[0-9]{0,2}[M+\-]?"  # extension: 7, 9, 13; Brazilian 7M, 7+, 5-
-        r"(?:sus[0-9]{0,2}|(?:maj|add|dim|aug|no|m|b|#|\+|-)[0-9]{1,2}[+\-]?)*"  # b5, add9
+        r"(?:sus[0-9]{0,2}|(?<=7)alt|(?:maj|M|add|dim|aug|no|m|b|#|\+|-)[0-9]{1,2}[+\-]?)*"  # b5, add9, 7alt
         r"(?:/(?:[#b]?[0-9]{1,2}[+\-#b]?|sus[0-9]{0,2}))*"  # stacked: 7/9, 5-/7, 7/sus4
         r"(?:(?:maj|add|dim|aug|no|m|b|#|\+|-)[0-9]{1,2}[+\-]?)*"  # alterations after one: 6/9b5
         r"(?:\([^()" + WS + r"]{1,10}\))*"  # parenthesised alterations: (#9), 7(4)(9)
@@ -52,21 +52,43 @@ PATTERNS: dict[str, tuple[str, str]] = {
     # Lead marks, root letter, accidental, the rest (used with a whole-string match).
     "root": (r"[*.(" + WS + r"]*([A-G])([#b]?)(.*)", "s"),
     # A diminished quality, at the start of what follows the root.
-    "diminished": (r"(?:dim|°|º|ø|o7|m(?:in)?7?\(?b5)", ""),
+    "diminished": (r"(?:dim|°|º|ø|o7|m(?:in|i)?7?\(?[b\-]5)", ""),
+    # A major quality, at the start of what follows the root (``maj``, ``Maj``, ``M``, and
+    # ``ma`` only before a digit: ``Cma7``, not ``Cmadd9``).
+    "major_prefix": (r"(?:[Mm]aj|ma(?=[0-9])|M)", ""),
     # A power chord's 5 (not 5 of 13 or 55), at the start of what follows the root.
     "power": (r"5(?![0-9])", ""),
     # A note name: letter and optional accidental, at the start of a string.
     "note": (r"([A-G])([#b]?)", ""),
     # Seventh and extension markers, searched anywhere in what follows the root.
     # (A bare ``Δ`` or ``∆`` is a major seventh on its own: ``CΔ`` = ``Cmaj7``.)
-    "major_seventh": (r"(?:maj|M)(?:7|9|11|13)|[Δ∆]", ""),
+    # Brazilian ``7M`` and ``7+`` (not ``7+5``) are major sevenths too.
+    "major_seventh": (
+        r"(?:[Mm]aj|ma|M)(?:7|9|11|13)|[Δ∆]|(?:7|9|11|13)M|7\+(?![0-9])",
+        "",
+    ),
     "seventh": (r"(?<!add)(7|9|11|13)", ""),
     "sixth": (r"(?<![0-9])6", ""),
-    "ninth": (r"9|add2", ""),
-    # An altered fifth (b5, #5): it replaces the fifth rather than adding a tone.
-    "altered_fifth": (r"([b#])5(?![0-9])", ""),
+    # A ninth: 9, add2, a bare 2 (``C2``), and the 11 and 13 stacked on it (not when added).
+    "ninth": (r"9|add2|^2(?![0-9])|(?<![0-9(])(?<![0-9][+\-])(?<!add)1[13]", ""),
+    # A stacked 11 (``C11``, ``Cm11``) and 13 (``C13``): not added (``add11``, ``(11)``).
+    "eleventh": (r"(?<![0-9(])(?<![0-9][+\-])(?<!add)11", ""),
+    "thirteenth": (r"(?<![0-9(])(?<![0-9][+\-])(?<!add)13", ""),
+    # An added fourth (``add4``, ``add11``, ``(4)``) and an added thirteenth.
+    "added_fourth": (r"add(?:4|11)(?![0-9])|\((?:4|11)\)", ""),
+    "added_thirteenth": (r"add13(?![0-9])|\(13\)", ""),
+    # Suspended second (``sus2``, ``sus24``) and fourth (``sus4``, ``sus24``, bare ``sus``).
+    "suspended_second": (r"sus(?:2|24)", ""),
+    "suspended_fourth": (r"sus(?:4|24)|sus(?![0-9])", ""),
+    # A chord with its third left out (``C7no3``).
+    "no_third": (r"no3(?![0-9])", ""),
+    # An altered dominant (``C7alt``): flat fifth, flat and sharp ninth, sharp fifth.
+    "altered_dominant": (r"alt", ""),
+    # An altered fifth (b5, #5, and Brazilian 7+5, m7-5): it replaces the fifth rather than
+    # adding a tone. Group: the sign (``b`` and ``-`` lower it, ``#`` and ``+`` raise it).
+    "altered_fifth": (r"((?<=[0-9])[+\-]|[b#])5(?![0-9])", ""),
     # An altered extension (b9, #9, #11, b13), with an ``add`` before it when added.
-    "altered": (r"(?:add)?([b#])(9|11|13)", ""),
+    "altered": (r"(?:add)?([b#]|(?<=[0-9])[+\-])(9|11|13)", ""),
     # Root, suffix, and a final /bass with what trails it (used with a whole-string match).
     # The bass is only a final ``/note`` (``D/F#``); a slash inside the extension
     # (``C6/9``, ``Bm5-/7``) belongs to the chord's suffix.
@@ -115,6 +137,8 @@ DIALECT_REWRITES: dict[str, list[tuple[str, str]]] = {
         (r"(?<=[A-G])s(?!us)", "#"),  # a sharp after a root or bass letter, not sus
         (r"(?<!u)s(?=[0-9])", "#"),  # a sharp before a number (majs9), not sus4
         (r"(?:(?<=[A-G])|(?<=[A-G][#b]))no3d", "5"),  # Gno3d is G5
+        (r"no3d", "no3"),  # C7no3d is C7 without its third
+        (r"(?:(?<=[A-G])|(?<=[A-G][#b]))hdim7", "m7b5"),  # Chdim7 is the half-diminished
     ],
 }
 
@@ -153,6 +177,14 @@ HARTE_INTERVAL_SETS = {
     "1,3,5,b7": "7",
     "1,b3,5,b7": "m7",
     "1,5": "5",
+    "1,3,#5": "aug",
+    "1,b3,b5": "dim",
+    "1,3,#5,b7": "aug7",
+    "1,2,5": "sus2",
+    "1,4,5": "sus4",
+    "1,3,5,7": "maj7",
+    "1,b3,b5,b7": "m7b5",
+    "1,b3,b5,bb7": "dim7",
 }
 
 #: A seventh added in parentheses, by shorthand: ``C:min(b7)`` is ``Cm7``, ``C:sus4(b7)``
