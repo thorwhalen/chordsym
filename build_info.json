@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-04T22:13:43Z",
+  "built_at": "2026-12-05T22:15:52Z",
   "package": {
     "name": "chordsym",
-    "version": "0.0.10",
+    "version": "0.0.11",
     "display_name": "chordsym",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "72407f53f542288fe33da2ce01a167db0e1d2d00",
-    "short_commit": "72407f5",
+    "commit": "6ceb08f45a84b92221d168e85ff0d15fd0ec2736",
+    "short_commit": "6ceb08f",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/chordsym",
-    "commit_url": "https://github.com/thorwhalen/chordsym/commit/72407f53f542288fe33da2ce01a167db0e1d2d00",
+    "commit_url": "https://github.com/thorwhalen/chordsym/commit/6ceb08f45a84b92221d168e85ff0d15fd0ec2736",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/chordsym",
-    "sha": "72407f53f542288fe33da2ce01a167db0e1d2d00",
+    "sha": "6ceb08f45a84b92221d168e85ff0d15fd0ec2736",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "47435939269",
-    "run_url": "https://github.com/thorwhalen/chordsym/actions/runs/47435939269",
+    "run_id": "47575748839",
+    "run_url": "https://github.com/thorwhalen/chordsym/actions/runs/47575748839",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -60,14 +60,16 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.10",
-    "relation": "same",
+    "latest": "0.0.12",
+    "relation": "behind",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/chordsym && cd chordsym\ngit checkout 72407f53f542288fe33da2ce01a167db0e1d2d00\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/chordsym && cd chordsym\ngit checkout 6ceb08f45a84b92221d168e85ff0d15fd0ec2736\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": true,
-    "notes": []
+    "aligned": false,
+    "notes": [
+      "The documented version (0.0.11) is behind the latest release on PyPI (0.0.12): `pip install chordsym` gives newer code than these docs describe."
+    ]
   }
 }
