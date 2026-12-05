@@ -138,7 +138,10 @@ DIALECT_REWRITES: dict[str, list[tuple[str, str]]] = {
         (r"(?<!u)s(?=[0-9])", "#"),  # a sharp before a number (majs9), not sus4
         (r"(?:(?<=[A-G])|(?<=[A-G][#b]))no3d", "5"),  # Gno3d is G5
         (r"no3d", "no3"),  # C7no3d is C7 without its third
-        (r"(?:(?<=[A-G])|(?<=[A-G][#b]))hdim7", "m7b5"),  # Chdim7 is the half-diminished
+        (
+            r"(?:(?<=[A-G])|(?<=[A-G][#b]))hdim7",
+            "m7b5",
+        ),  # Chdim7 is the half-diminished
     ],
 }
 
