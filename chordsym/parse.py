@@ -30,12 +30,21 @@ PARSE_CACHE_SIZE = 8192
 _CHORD_RE = _grammar.compile_pattern("chord")
 _ROOT_RE = _grammar.compile_pattern("root")
 _DIMINISHED_RE = _grammar.compile_pattern("diminished")
+_MAJOR_PREFIX_RE = _grammar.compile_pattern("major_prefix")
 _POWER_RE = _grammar.compile_pattern("power")
 _NOTE_RE = _grammar.compile_pattern("note")
 _MAJOR_SEVENTH_RE = _grammar.compile_pattern("major_seventh")
 _SEVENTH_RE = _grammar.compile_pattern("seventh")
 _SIXTH_RE = _grammar.compile_pattern("sixth")
 _NINTH_RE = _grammar.compile_pattern("ninth")
+_ELEVENTH_RE = _grammar.compile_pattern("eleventh")
+_THIRTEENTH_RE = _grammar.compile_pattern("thirteenth")
+_ADDED_FOURTH_RE = _grammar.compile_pattern("added_fourth")
+_ADDED_THIRTEENTH_RE = _grammar.compile_pattern("added_thirteenth")
+_SUSPENDED_SECOND_RE = _grammar.compile_pattern("suspended_second")
+_SUSPENDED_FOURTH_RE = _grammar.compile_pattern("suspended_fourth")
+_NO_THIRD_RE = _grammar.compile_pattern("no_third")
+_ALTERED_DOMINANT_RE = _grammar.compile_pattern("altered_dominant")
 _ALTERED_RE = _grammar.compile_pattern("altered")
 _SIX_NINE_SLASH_RE = re.compile(r"(?<=[^/\d])6/9(?!\d)")
 _SIX_NINE_RE = re.compile(r"(?<!\d)(?:69|6\(9\))(?!\d)")
@@ -96,13 +105,13 @@ def _parse(symbol: str, normalise: Dialect) -> tuple[int, str] | None:
         return None
     letter, accidental, rest = match.groups()
     root = (_PITCH_CLASSES[letter] + _ACCIDENTALS[accidental]) % 12
-    if rest.startswith(("maj", "M")):
+    if _MAJOR_PREFIX_RE.match(rest):
         quality = "major"
     elif _DIMINISHED_RE.match(rest):
         quality = "diminished"
     elif rest.startswith(("min", "m", "-")):  # "C-7" is jazz for Cm7
         quality = "minor"
-    elif "sus" in rest or _POWER_RE.match(rest):
+    elif "sus" in rest or _POWER_RE.match(rest) or _NO_THIRD_RE.search(rest):
         quality = "open"
     else:
         quality = "major"
@@ -158,10 +167,15 @@ def chord_tones(
     if "aug" in rest or rest.startswith("+"):
         fifth = 8
     intervals = [0, third, fifth]
-    if quality == "open":  # suspended or power: no third
-        intervals = (
-            [0, 7] if _POWER_RE.match(rest) else [0, 2 if "sus2" in rest else 5, 7]
-        )
+    if quality == "open":  # suspended, power or third left out: no third
+        if _POWER_RE.match(rest) or (_NO_THIRD_RE.search(rest) and "sus" not in rest):
+            intervals = [0, 7]
+        else:  # sus2, sus4, sus24 (both), bare sus (a fourth)
+            second = _SUSPENDED_SECOND_RE.search(rest) is not None
+            fourth = _SUSPENDED_FOURTH_RE.search(rest) is not None or not second
+            intervals = [0, *([2] if second else []), *([5] if fourth else []), 7]
+    elif _NO_THIRD_RE.search(rest):  # Cm7no3: the third is left out
+        del intervals[1]
     # Altered extensions (b9, #9, #11, b13) are their own tone and must not be read as the
     # natural 9/11/13 they contain (nor, when added, imply a seventh).
     altered = [_ALTERED_SEMITONES.get(m.groups()) for m in _ALTERED_RE.finditer(rest)]
@@ -170,7 +184,7 @@ def chord_tones(
     if (
         altered_fifth and quality != "open" and fifth == 7
     ):  # b5 / #5 replace a plain fifth
-        intervals[2] = 6 if altered_fifth.group(1) == "b" else 8
+        intervals[2] = 6 if altered_fifth.group(1) in ("b", "-") else 8
     six_nine = _SIX_NINE_RE.search(rest) is not None  # a sixth and a ninth, no seventh
     if six_nine:
         intervals.extend([9, 2])
@@ -184,6 +198,18 @@ def chord_tones(
         intervals.append(9)
     if _NINTH_RE.search(rest) and 2 not in intervals:
         intervals.append(2)
+    if _THIRTEENTH_RE.search(rest):  # the stacked 13 leaves the 11 out, as voiced
+        intervals.append(9)
+    elif _ELEVENTH_RE.search(rest):
+        intervals.append(5)
+    if _ADDED_FOURTH_RE.search(rest):
+        intervals.append(5)
+    if _ADDED_THIRTEENTH_RE.search(rest):
+        intervals.append(9)
+    if _ALTERED_DOMINANT_RE.search(rest):  # 7alt: b5 in place of the fifth, b9, #9, #5
+        if quality != "open" and intervals[2] == 7:
+            intervals[2] = 6
+        intervals.extend([1, 3, 8])
     intervals.extend(i for i in altered if i is not None)
     tones = list(dict.fromkeys((root + i) % 12 for i in intervals))
     bass = _note(bass_text) if bass_text else None

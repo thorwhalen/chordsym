@@ -4,6 +4,8 @@ import random
 
 import pytest
 
+import chordsym
+
 from chordsym import (
     DIALECTS,
     Key,
@@ -153,3 +155,39 @@ def test_counted_key_scores_are_exact():
     for song in songs:
         if all(isinstance(t, str) for t in song):
             assert estimate_key(song) == _estimate_key_per_chord(song), song
+
+
+# Parser gaps found by fuzzing chord_quality (issue 20); the golden cases pin the rest.
+@pytest.mark.parametrize(
+    "symbol, tones",
+    [
+        ("C7M", (0, 4, 7, 11)),
+        ("C7+", (0, 4, 7, 11)),
+        ("Cm7M", (0, 3, 7, 11)),
+        ("C7+5", (0, 4, 8, 10)),  # not a major seventh: the +5 is a raised fifth
+        ("Cm7-5", (0, 3, 6, 10)),
+        ("Csus24", (0, 2, 5, 7)),
+        ("Cadd4", (0, 4, 7, 5)),
+        ("Cadd11", (0, 4, 7, 5)),
+        ("C2", (0, 4, 7, 2)),
+        ("C11", (0, 4, 7, 10, 2, 5)),
+        ("C13", (0, 4, 7, 10, 2, 9)),  # the 11 is left out, as voiced
+        ("Cma7", (0, 4, 7, 11)),
+        ("Cmi7b5", (0, 3, 6, 10)),
+        ("CdimM7", (0, 3, 6, 11)),
+        ("C7alt", (0, 4, 6, 10, 1, 3, 8)),
+        ("C7no3", (0, 7, 10)),
+    ],
+)
+def test_parser_gaps_read_these_tones(symbol, tones):
+    assert chordsym.chord_tones(symbol) == tones
+
+
+@pytest.mark.parametrize("symbol", ["Co", "Cmi", "Ch7", "Go", "Do", "Ami"])
+def test_lyric_words_stay_unread(symbol):
+    """A bare ``o``, ``mi`` or ``h7`` is not worth reading: ``Go``, ``Do``, ``Ami`` are words."""
+    assert not chordsym.is_chord_token(symbol)
+
+
+def test_madd9_is_still_minor_not_a_ma_chord():
+    assert chordsym.parse_chord("Cmadd9") == (0, "minor")

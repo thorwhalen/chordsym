@@ -37,6 +37,7 @@ function matchesAtStart(re: RegExp, text: string): boolean {
 const CHORD_RE = whole("chord");
 const ROOT_RE = whole("root");
 const DIMINISHED_RE = atStart("diminished");
+const MAJOR_PREFIX_RE = atStart("major_prefix");
 const POWER_RE = atStart("power");
 const NOTE_AT_START_RE = atStart("note");
 const NOTE_RE = anywhere("note");
@@ -45,6 +46,14 @@ const SEVENTH_RE = anywhere("seventh");
 const SIXTH_RE = anywhere("sixth");
 const ALTERED_FIFTH_RE = anywhere("altered_fifth");
 const NINTH_RE = anywhere("ninth");
+const ELEVENTH_RE = anywhere("eleventh");
+const THIRTEENTH_RE = anywhere("thirteenth");
+const ADDED_FOURTH_RE = anywhere("added_fourth");
+const ADDED_THIRTEENTH_RE = anywhere("added_thirteenth");
+const SUSPENDED_SECOND_RE = anywhere("suspended_second");
+const SUSPENDED_FOURTH_RE = anywhere("suspended_fourth");
+const NO_THIRD_RE = anywhere("no_third");
+const ALTERED_DOMINANT_RE = anywhere("altered_dominant");
 const ALTERED_PATTERN = new RegExp(PATTERNS.altered[0], "gu");
 /** Semitones above the root of each altered extension. */
 const ALTERED_SEMITONES: Record<string, number> = { b9: 1, "#9": 3, "#11": 6, b13: 8 };
@@ -92,11 +101,12 @@ export function parseChord(symbol: string, options: DialectOptions = {}): [numbe
   const [, letter = "", accidental = "", rest = ""] = match;
   const root = pitchClass(letter, accidental);
   let quality: Quality;
-  if (rest.startsWith("maj") || rest.startsWith("M")) quality = "major";
+  if (matchesAtStart(MAJOR_PREFIX_RE, rest)) quality = "major";
   else if (matchesAtStart(DIMINISHED_RE, rest)) quality = "diminished";
   else if (rest.startsWith("min") || rest.startsWith("m") || rest.startsWith("-"))
     quality = "minor"; // "C-7" is jazz for Cm7
-  else if (rest.includes("sus") || matchesAtStart(POWER_RE, rest)) quality = "open";
+  else if (rest.includes("sus") || matchesAtStart(POWER_RE, rest) || NO_THIRD_RE.test(rest))
+    quality = "open";
   else quality = "major";
   return [root, quality];
 }
@@ -139,14 +149,24 @@ export function chordTones(
   if (rest.includes("aug") || rest.startsWith("+")) fifth = 8;
   let intervals = [0, third, fifth];
   if (quality === "open") {
-    intervals = matchesAtStart(POWER_RE, rest) ? [0, 7] : [0, rest.includes("sus2") ? 2 : 5, 7];
+    // suspended, power or third left out: no third
+    if (matchesAtStart(POWER_RE, rest) || (NO_THIRD_RE.test(rest) && !rest.includes("sus")))
+      intervals = [0, 7];
+    else {
+      // sus2, sus4, sus24 (both), bare sus (a fourth)
+      const second = SUSPENDED_SECOND_RE.test(rest);
+      const fourth = SUSPENDED_FOURTH_RE.test(rest) || !second;
+      intervals = [0, ...(second ? [2] : []), ...(fourth ? [5] : []), 7];
+    }
+  } else if (NO_THIRD_RE.test(rest)) {
+    intervals.splice(1, 1); // Cm7no3: the third is left out
   }
   // Altered extensions are their own tone: not the natural 9/11/13 they contain, and an
   // added one implies no seventh.
   const altered = [...rest.matchAll(ALTERED_PATTERN)].map((m) => ALTERED_SEMITONES[`${m[1]}${m[2]}`]);
   rest = rest.replace(ALTERED_PATTERN, "");
   const alteredFifth = ALTERED_FIFTH_RE.exec(rest); // b5 / #5 replace the fifth
-  if (alteredFifth && quality !== "open" && fifth === 7) intervals[2] = alteredFifth[1] === "b" ? 6 : 8;
+  if (alteredFifth && quality !== "open" && fifth === 7) intervals[2] = alteredFifth[1] === "b" || alteredFifth[1] === "-" ? 6 : 8;
   const sixNine = SIX_NINE_RE.test(rest); // a sixth and a ninth, no seventh
   if (sixNine) intervals.push(9, 2);
   else if (rest.includes("dim7") || rest === "°7" || rest === "o7") intervals.push(9);
@@ -154,6 +174,15 @@ export function chordTones(
   else if (SEVENTH_RE.test(rest)) intervals.push(10);
   if (SIXTH_RE.test(rest) && !sixNine) intervals.push(9);
   if (NINTH_RE.test(rest) && !intervals.includes(2)) intervals.push(2);
+  if (THIRTEENTH_RE.test(rest)) intervals.push(9); // the stacked 13 leaves the 11 out, as voiced
+  else if (ELEVENTH_RE.test(rest)) intervals.push(5);
+  if (ADDED_FOURTH_RE.test(rest)) intervals.push(5);
+  if (ADDED_THIRTEENTH_RE.test(rest)) intervals.push(9);
+  if (ALTERED_DOMINANT_RE.test(rest)) {
+    // 7alt: b5 in place of the fifth, b9, #9, #5
+    if (quality !== "open" && intervals[2] === 7) intervals[2] = 6;
+    intervals.push(1, 3, 8);
+  }
   intervals.push(...altered.filter((i) => i !== undefined));
   let tones = [...new Set(intervals.map((i) => mod(root + i, 12)))];
   const bass = bassText ? note(bassText) : null;
