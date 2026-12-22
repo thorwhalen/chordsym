@@ -24,11 +24,18 @@ export {
 export {
   chordFunction,
   estimateKey,
+  KEY_PROFILES,
   keyEquals,
+  keyFromHistogram,
+  keyScores,
   makeKey,
   type ChordFunction,
   type Key,
+  type KeyProfile,
+  type KeyProfileName,
+  type KeyProfileOptions,
 } from "./keys.js";
+export { noteOverChord, RULES_VERSION, type NoteClass } from "./overChord.js";
 export { realise } from "./roman.js";
 export {
   chordQuality,

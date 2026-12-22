@@ -18,6 +18,19 @@ Chord symbols without dependencies (standard library only): is this token a chor
 {'G': 'Bb', 'D': 'F', 'Em': 'Gm', 'C': 'Eb'}
 ```
 
+Notes, too: what a note is over a chord, and which key a set of notes is in.
+
+```python
+>>> from chordsym import key_from_histogram, note_over_chord
+>>> note_over_chord(5, root=0, chord=(0, 4, 7)), note_over_chord(1, root=0, chord=(0, 4, 7, 10))  # F over C, Db over C7
+(('11', 'avoid'), ('b9', 'tension'))
+>>> key, confidence = key_from_histogram([2, 0, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1])  # how much each pitch class sounds, C first
+>>> key
+Key(tonic=0, minor=False)
+```
+
+`note_over_chord` returns the note's role (`R 3 5 b7 9 #11 b13` ...) and its class by the chord-scale rules: `chord_tone`, `tension`, `avoid` or `outside`. The rules are in `chordsym.over_chord`, which also exports their `RULES_VERSION`: store it with the labels, since it changes when a rule does. `key_from_histogram` is Krumhansl and Schmuckler's key finding, with three published profiles (`KEY_PROFILES`) or your own; its confidence ranks results and is not a probability. `key_scores` returns all 24 keys. For a song's chords rather than its notes, use `estimate_key`.
+
 It reads the spellings found in scraped chord charts (`C6/9`, `Bm5-/7`, Brazilian `7M`, `E7(#9)`, `D/F#`, `Co7`, `CΔ7`, `C∆`, `CmΔ7`), not only textbook ones. Pitch classes are ints 0-11 (C = 0).
 
 `chord_tones(s)` puts the bass first; `chord_tones(s, bass_first=False)` keeps the chord's own root-position order and `slash_bass(s)` reads the bass separately (`None` without one). `6/9` and `69` are the six-nine chord (`(0, 4, 7, 9, 2)` for C), not a slash chord.
@@ -48,8 +61,8 @@ estimateKey(["Am", "Dm", "E7"]);           // { tonic: 9, minor: true }
 The two are kept identical by construction, not by care:
 
 - **One grammar.** Every regular expression and table lives in `chordsym/_grammar.py`, written in the subset of regex syntax that means the same in Python and JavaScript (no `\d`, `\s`, `\w`, `\b`). `python -m chordsym._codegen` writes it to `ts/src/grammar.generated.ts`, and a test fails if that file is stale.
-- **One set of golden cases.** `fixtures/cases.json` holds about 1,500 calls with their expected results, errors included (`ValueError` in Python is `RangeError` in TypeScript). pytest and vitest both run every one and compare them as JSON text, so order matters. To add a case, append it and run `python -m chordsym._fixtures`, which records the Python results; review the diff, since a changed expectation is a behaviour change on both sides.
-- **A wide net before releases.** `python scripts/twin_differential.py` (after `cd ts && npm run build`) runs about 75,000 generated chord spellings and 3,000 songs through both and reports any difference.
+- **One set of golden cases.** `fixtures/cases.json` holds about 5,000 calls with their expected results, errors included (`ValueError` in Python is `RangeError` in TypeScript). pytest and vitest both run every one and compare them as JSON text, so order matters. To add a case, append it and run `python -m chordsym._fixtures`, which records the Python results; review the diff, since a changed expectation is a behaviour change on both sides.
+- **A wide net before releases.** `python scripts/twin_differential.py` (after `cd ts && npm run build`) runs about 75,000 generated chord spellings, 3,000 songs, every chord under every note and 2,000 histograms through both and reports any difference.
 
 Where the languages differ, the TypeScript side says so in its types: `transpositionTable(...).chords` is a `Map` (a plain object would reorder integer-like keys), and a `Key` is a plain `{ tonic, minor }` object checked by every function that takes one (`keyEquals` compares two).
 
