@@ -118,7 +118,7 @@ export interface KeyProfileOptions {
 function twelve(values: Iterable<number>, what: string): number[] {
   const out = [...values];
   if (out.length !== 12 || !out.every((v) => Number.isFinite(v) && v >= 0)) {
-    throw new RangeError(`chordsym: ${what} is 12 finite numbers, none negative, not ${JSON.stringify(out)}`);
+    throw new RangeError(`chordsym: ${what} is 12 finite numbers, none negative, not [${out.map(String).join(", ")}]`);
   }
   const largest = Math.max(...out);
   return largest === 0 ? out : out.map((v) => v / largest);
@@ -140,9 +140,15 @@ function resolveProfile(profile: string | KeyProfile): KeyProfile {
   return KEY_PROFILES[profile as KeyProfileName];
 }
 
-/** Pearson's correlation; 0 when either side is flat. The same operations, in order, as in Python. */
+/** A spread this small, in weights whose largest is about 1, is rounding and not music. */
+const FLAT = 1e-9;
+
+/**
+ * Pearson's correlation; 0 when either side is flat, or flat but for float noise.
+ * The same operations, in order, as in Python.
+ */
 function correlation(xs: readonly number[], ys: readonly number[]): number {
-  if (Math.max(...xs) === Math.min(...xs) || Math.max(...ys) === Math.min(...ys)) return 0;
+  if (Math.max(...xs) - Math.min(...xs) <= FLAT || Math.max(...ys) - Math.min(...ys) <= FLAT) return 0;
   let meanX = 0;
   let meanY = 0;
   for (let i = 0; i < xs.length; i++) {
@@ -190,7 +196,7 @@ function bestFirst(scores: readonly [Key, number][]): [Key, number][] {
  * Ties go to the lower tonic, then to the major key.
  */
 export function keyScores(histogram: Iterable<number>, options: KeyProfileOptions = {}): [Key, number][] {
-  const weights = resolveProfile(options.profile ?? "krumhansl_kessler");
+  const weights = resolveProfile(options.profile === undefined ? "krumhansl_kessler" : options.profile);
   const hist = twelve(histogram, "a pitch-class histogram");
   const scores: [Key, number][] = [];
   for (let tonic = 0; tonic < 12; tonic++) {

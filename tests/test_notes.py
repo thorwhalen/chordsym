@@ -5,6 +5,7 @@ The golden cases record what the code answers; these say what it should.
 
 import pytest
 
+from chordsym.keys import _best_first
 from chordsym import KEY_PROFILES, Key, key_from_histogram, key_scores, note_over_chord
 
 MAJOR, MINOR, DOMINANT = (0, 4, 7), (0, 3, 7), (0, 4, 7, 10)
@@ -28,6 +29,8 @@ MAJOR, MINOR, DOMINANT = (0, 4, 7), (0, 3, 7), (0, 4, 7, 10)
         (10, (0, 3, 7, 11), ("b7", "outside")),
         (2, (0, 5, 7, 10, 2), ("9", "chord_tone")),  # C9sus4
         (2, (0, 2, 7), ("2", "chord_tone")),  # Csus2
+        (2, (0, 2, 7, 10), ("2", "chord_tone")),  # C7sus2: no 4 beside it
+        (10, (0, 4, 7, 9, 11), ("b7", "avoid")),  # a half step above the 13
         (2, (0, 5, 7, 2), ("2", "chord_tone")),  # no seventh, so no ninth
         (0, (4, 7, 10), ("R", "chord_tone")),  # a rootless voicing still has its root
     ],
@@ -83,8 +86,36 @@ def test_only_the_proportions_of_a_histogram_count(scale):
     assert scaled == pytest.approx(confidence)
 
 
-def test_a_histogram_flat_but_for_the_last_bit_has_no_clear_key():
+def test_a_histogram_flat_but_for_rounding_has_no_clear_key():
+    chromatic, now = [0.0] * 12, 0.0
+    for pitch in range(
+        48
+    ):  # equal notes, timed by adding up: durations differ in the last bits
+        end = now + 0.1
+        chromatic[pitch % 12] += end - now
+        now = end
+    assert len(set(chromatic)) > 1
+    assert key_from_histogram(chromatic) == (Key(0), 0.0)
     assert key_from_histogram([2**53 + 1] + [2**53] * 11) == (Key(0), 0.0)
+
+
+def test_near_ties_are_measured_from_the_best_not_from_each_other():
+    third = 0.6e-9
+    scores = [(Key(2), 0.5 - 2 * third), (Key(1), 0.5 - third), (Key(0), 0.5)]
+    assert [key.tonic for key, _ in _best_first(scores)] == [1, 0, 2]
+    apart = [(Key(1), 0.5 - 1e-7), (Key(0), 0.5)]
+    assert [key.tonic for key, _ in _best_first(apart)] == [0, 1]
+
+
+def test_a_tie_never_has_negative_confidence():
+    for shift in range(12):
+        whole_tone = [(pc + shift) % 2 * 0.1 for pc in range(12)]
+        assert key_from_histogram(whole_tone)[1] >= 0
+
+
+def test_a_mapping_is_not_read_by_its_keys():
+    with pytest.raises(ValueError):
+        key_from_histogram({pc: 1 for pc in range(12)})
 
 
 @pytest.mark.parametrize(
@@ -112,7 +143,13 @@ def test_a_profile_without_a_mode_is_refused_by_name():
 
 @pytest.mark.parametrize(
     "pitch, root, chord",
-    [(5.0, 0, MAJOR), (5, 0.5, MAJOR), (5, 0, "G7"), (5, 0, (0, 4.0))],
+    [
+        (5.0, 0, MAJOR),
+        (5, 0.5, MAJOR),
+        (5, 0, "G7"),
+        (5, 0, (0, 4.0)),
+        (True, 0, MAJOR),
+    ],
 )
 def test_a_pitch_is_a_whole_number(pitch, root, chord):
     with pytest.raises(TypeError):

@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import math
 from collections import Counter
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from numbers import Real
 
@@ -113,6 +113,9 @@ def estimate_key(
 #: Two correlations closer than this are the same fit; float noise is far smaller.
 _SAME_FIT = 1e-9
 
+#: A spread this small, in weights whose largest is about 1, is rounding and not music.
+_FLAT = 1e-9
+
 
 def _profile(profile: str | dict) -> dict:
     if isinstance(profile, str):
@@ -135,7 +138,7 @@ def _twelve(values: Iterable[float], what: str) -> list[float]:
     Only their proportions matter to a correlation, and at that scale its squares can
     neither overflow nor vanish.
     """
-    given = list(values)
+    given = [values] if isinstance(values, Mapping) else list(values)
     error = ValueError(f"{what} is 12 finite numbers, none negative, not {given!r}")
     if len(given) != 12 or not all(
         isinstance(v, Real) and not isinstance(v, bool) for v in given
@@ -152,12 +155,13 @@ def _twelve(values: Iterable[float], what: str) -> list[float]:
 
 
 def _correlation(xs: Sequence[float], ys: Sequence[float]) -> float:
-    """Pearson's correlation; 0 when either side is flat (it favours no pitch class).
+    """Pearson's correlation; 0 when either side is flat (it favours no pitch class), or flat
+    but for float noise: twelve equal totals of durations rarely come out equal to the last bit.
 
     Explicit loops, not ``sum()``, which compensates float rounding on Python 3.12+ and
     would then differ from the TypeScript twin.
     """
-    if max(xs) == min(xs) or max(ys) == min(ys):
+    if max(xs) - min(xs) <= _FLAT or max(ys) - min(ys) <= _FLAT:
         return 0.0
     mean_x = mean_y = xy = xx = yy = 0.0
     for x, y in zip(xs, ys):
@@ -194,7 +198,8 @@ def key_scores(
 ) -> list[tuple[Key, float]]:
     """All 24 keys with how well each fits ``histogram`` (a correlation, -1 to 1), best first.
 
-    ``histogram`` is how much each pitch class sounds, C first: 12 counts or total durations.
+    ``histogram`` is how much each pitch class sounds, C first: 12 counts or total durations
+    (a list, not a mapping from pitch class to count).
     ``profile`` is a name in :data:`KEY_PROFILES`, or your own ``{"major": 12 weights,
     "minor": 12 weights}``, tonic first. Ties go to the lower tonic, then to the major key.
 
@@ -227,7 +232,7 @@ def key_from_histogram(
     >>> key_from_histogram([1] * 12)  # every pitch class alike: no key stands out
     (Key(tonic=0, minor=False), 0.0)
     """
-    hist = list(histogram)
+    hist = histogram if isinstance(histogram, Mapping) else list(histogram)
     scores = key_scores(hist, profile=profile)
     if not any(hist):
         return None
