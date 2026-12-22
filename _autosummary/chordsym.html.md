@@ -18,7 +18,10 @@ chordsym: chord symbols without dependencies — parse, pitch classes, keys, tra
 | [`chord_tones`](#chordsym.chord_tones)(symbol, \*[, dialect, bass_first])     | The chord's pitch classes, bass first (the root, or the bass of a slash chord).          |
 | [`estimate_key`](#chordsym.estimate_key)(symbols, \*[, dialect])               | The key that best explains a song's chords, in order; None if there are no chords.       |
 | [`is_chord_token`](#chordsym.is_chord_token)(token, \*[, dialect])               | True if `token` reads as a chord symbol (`G`, `F#m7b5`, `E7(#9)`, `C/G`).                |
+| [`key_from_histogram`](#chordsym.key_from_histogram)(histogram, \*[, profile])       | `(key, confidence)` of the best key for a pitch-class histogram; None if it is empty.    |
 | [`key_name`](#chordsym.key_name)(key, \*[, flats])                         | `"G"`, `"Bb"`, `"F#m"`: the key spelled as its tonic chord.                              |
+| [`key_scores`](#chordsym.key_scores)(histogram, \*[, profile])               | All 24 keys with how well each fits `histogram` (a correlation, -1 to 1), best first.    |
+| [`note_over_chord`](#chordsym.note_over_chord)(pitch, \*, root, chord)            | `(role, class)` of `pitch` over a chord: see the module's rules.                         |
 | [`parse_chord`](#chordsym.parse_chord)(symbol, \*[, dialect])                 | `(root pitch class, quality)`, or None for what is not a chord.                          |
 | [`quality_info`](#chordsym.quality_info)(quality)                              | The table row of `quality`: `intervals`, `roles`, `short`, `symbol`, `minorish`, `mark`. |
 | [`realise`](#chordsym.realise)(token, key, \*[, minor_reference])         | The chord symbol of Roman numeral `token` in `key`; None if `token` is not a numeral.    |
@@ -39,7 +42,7 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 A key: its tonic as a pitch class (C = 0, C# = 1, … B = 11), major or minor.
 
-### chordsym.chord_function(symbol, key, , dialect='default')
+### chordsym.chord_function(symbol, key, `*`, dialect='default')
 
 `"tonic"`, `"diatonic"` or `"outside"` in `key`; None if `symbol` is not a chord.
 
@@ -48,7 +51,7 @@ A key: its tonic as a pitch class (C = 0, C# = 1, … B = 11), major or minor.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### chordsym.chord_quality(symbol, , dialect='default')
+### chordsym.chord_quality(symbol, `*`, dialect='default')
 
 The detailed quality id of `symbol` (one of `QUALITY_IDS`), or None for a non-chord.
 
@@ -71,7 +74,7 @@ seventh. A bass note is ignored, as in [`chordsym.parse_chord()`](#chordsym.pars
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### chordsym.chord_tones(symbol, , dialect='default', bass_first=True)
+### chordsym.chord_tones(symbol, `*`, dialect='default', bass_first=True)
 
 The chord’s pitch classes, bass first (the root, or the bass of a slash chord).
 
@@ -97,7 +100,7 @@ sevenths (`7`, `maj7`/`Δ`/`∆`, `dim7`/`o7`, `m7b5`), sixths and added ninths.
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`int`](https://docs.python.org/3/builtins/functions.html#int), [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)] | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### chordsym.estimate_key(symbols, , dialect='default')
+### chordsym.estimate_key(symbols, `*`, dialect='default')
 
 The key that best explains a song’s chords, in order; None if there are no chords.
 
@@ -114,7 +117,7 @@ Key(tonic=1, minor=False)
 * **Return type:**
   [`Key`](chordsym.keys.html.md#chordsym.keys.Key) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### chordsym.is_chord_token(token, , dialect='default')
+### chordsym.is_chord_token(token, `*`, dialect='default')
 
 True if `token` reads as a chord symbol (`G`, `F#m7b5`, `E7(#9)`, `C/G`).
 
@@ -131,7 +134,26 @@ function into the default spelling (see [`chordsym.dialects`](chordsym.dialects.
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### chordsym.key_name(key, , flats=None)
+### chordsym.key_from_histogram(histogram, `*`, profile='krumhansl_kessler')
+
+`(key, confidence)` of the best key for a pitch-class histogram; None if it is empty.
+
+Arguments as in [`key_scores()`](#chordsym.key_scores). The confidence is the best key’s correlation, scaled
+down when its lead over the runner-up is under 0.2: near 1 for a clear, well-fitting key,
+near 0 for a near-tie, often between a major key and its relative minor. It ranks results
+and is not a probability.
+
+```pycon
+>>> key_from_histogram([0] * 12) is None
+True
+>>> key_from_histogram([1] * 12)  # every pitch class alike: no key stands out
+(Key(tonic=0, minor=False), 0.0)
+```
+
+* **Return type:**
+  [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`Key`](chordsym.keys.html.md#chordsym.keys.Key), [`float`](https://docs.python.org/3/builtins/functions.html#float)] | [`None`](https://docs.python.org/3/builtins/constants.html#None)
+
+### chordsym.key_name(key, `*`, flats=None)
 
 `"G"`, `"Bb"`, `"F#m"`: the key spelled as its tonic chord.
 
@@ -143,7 +165,43 @@ function into the default spelling (see [`chordsym.dialects`](chordsym.dialects.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### chordsym.parse_chord(symbol, , dialect='default')
+### chordsym.key_scores(histogram, `*`, profile='krumhansl_kessler')
+
+All 24 keys with how well each fits `histogram` (a correlation, -1 to 1), best first.
+
+`histogram` is how much each pitch class sounds, C first: 12 counts or total durations
+(a list, not a mapping from pitch class to count).
+`profile` is a name in `KEY_PROFILES`, or your own `{"major": 12 weights,
+"minor": 12 weights}`, tonic first. Ties go to the lower tonic, then to the major key.
+
+```pycon
+>>> [key for key, _ in key_scores([1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1])[:2]]
+[Key(tonic=0, minor=False), Key(tonic=9, minor=True)]
+```
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`Key`](chordsym.keys.html.md#chordsym.keys.Key), [`float`](https://docs.python.org/3/builtins/functions.html#float)]]
+
+### chordsym.note_over_chord(pitch, `*`, root, chord)
+
+`(role, class)` of `pitch` over a chord: see the module’s rules.
+
+`pitch` and `root` are pitch classes or MIDI notes (only their difference counts);
+`chord` is the chord’s tones as semitones above its root, `(0, 4, 7, 10)` for a
+dominant seventh. `class` is `chord_tone`, `tension`, `avoid` or `outside`.
+All are whole numbers (a float raises TypeError).
+
+```pycon
+>>> note_over_chord(65, root=60, chord=(0, 4, 7)), note_over_chord(70, root=60, chord=(0, 3, 6, 9))
+(('11', 'avoid'), ('b7', 'avoid'))
+>>> note_over_chord(64, root=60, chord=(0, 5, 7)), note_over_chord(61, root=60, chord=(0, 5, 7, 10))
+(('3', 'avoid'), ('b9', 'tension'))
+```
+
+* **Return type:**
+  [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
+
+### chordsym.parse_chord(symbol, `*`, dialect='default')
 
 `(root pitch class, quality)`, or None for what is not a chord.
 
@@ -194,7 +252,7 @@ ValueError: Unknown chord quality 'nope'; one of ('maj', 'min', 'dim', 'aug', '5
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### chordsym.realise(token, key, , minor_reference='parallel')
+### chordsym.realise(token, key, `*`, minor_reference='parallel')
 
 The chord symbol of Roman numeral `token` in `key`; None if `token` is not a numeral.
 
@@ -214,7 +272,7 @@ key that is not one or an unknown `minor_reference`.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### chordsym.respell(symbol, , flats)
+### chordsym.respell(symbol, `*`, flats)
 
 `symbol` with the same pitches, its root and bass spelled with flats or sharps.
 
@@ -228,7 +286,7 @@ key that is not one or an unknown `minor_reference`.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### chordsym.slash_bass(symbol, , dialect='default')
+### chordsym.slash_bass(symbol, `*`, dialect='default')
 
 The bass pitch class of a slash chord, or None (not a chord, or no bass).
 
@@ -242,7 +300,7 @@ The bass pitch class of a slash chord, or None (not a chord, or no bass).
 * **Return type:**
   [`int`](https://docs.python.org/3/builtins/functions.html#int) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### chordsym.transpose_chord(symbol, semitones, , flats=None)
+### chordsym.transpose_chord(symbol, semitones, `*`, flats=None)
 
 `symbol` moved by `semitones`: root and bass move, the rest is kept as written.
 
@@ -268,7 +326,7 @@ is read (a Chordonomicon `Cs` or a Harte `C:maj7` comes back unchanged).
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### chordsym.transposition_table(symbols, semitones, , key=None, dialect='default')
+### chordsym.transposition_table(symbols, semitones, `*`, key=None, dialect='default')
 
 The chords of a song moved by `semitones`, spelled for the new key.
 
@@ -301,10 +359,11 @@ Whether chords in `key` are spelled with flats (Bb, Eb) rather than sharps.
 
 ### Modules
 
-| [`dialects`](chordsym.dialects.html.md#module-chordsym.dialects)   | Dialects: how a chord symbol is spelled, as a function into the default spelling.            |
-|--------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------|
-| [`keys`](chordsym.keys.html.md#module-chordsym.keys)           | What a chord does in a key: estimate a song's key from its chords, label chords by function. |
-| [`parse`](chordsym.parse.html.md#module-chordsym.parse)         | Read a chord symbol: is it one, what is its root and quality, which pitch classes it sounds. |
-| [`quality`](chordsym.quality.html.md#module-chordsym.quality)     | The detailed quality of a chord: one of 17 (`maj7`, `min7`, `hdim7`, `sus4`, ...).           |
-| [`roman`](chordsym.roman.html.md#module-chordsym.roman)         | Realise a Roman numeral as a chord symbol in a key: `realise("vi", "G") == "Em"`.            |
-| [`transpose`](chordsym.transpose.html.md#module-chordsym.transpose) | Move chord symbols by semitones, spelled for the target key.                                 |
+| [`dialects`](chordsym.dialects.html.md#module-chordsym.dialects)     | Dialects: how a chord symbol is spelled, as a function into the default spelling.            |
+|----------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------|
+| [`keys`](chordsym.keys.html.md#module-chordsym.keys)             | What a chord does in a key, and which key it is: from a song's chords, or from its notes.    |
+| [`over_chord`](chordsym.over_chord.html.md#module-chordsym.over_chord) | What a note is over a chord: its role (`3`, `b7`, `#11`) and whether it fits.                |
+| [`parse`](chordsym.parse.html.md#module-chordsym.parse)           | Read a chord symbol: is it one, what is its root and quality, which pitch classes it sounds. |
+| [`quality`](chordsym.quality.html.md#module-chordsym.quality)       | The detailed quality of a chord: one of 17 (`maj7`, `min7`, `hdim7`, `sus4`, ...).           |
+| [`roman`](chordsym.roman.html.md#module-chordsym.roman)           | Realise a Roman numeral as a chord symbol in a key: `realise("vi", "G") == "Em"`.            |
+| [`transpose`](chordsym.transpose.html.md#module-chordsym.transpose)   | Move chord symbols by semitones, spelled for the target key.                                 |

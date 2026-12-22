@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en" data-accent-color="cyan" data-content_root="../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>chordsym.over_chord - chordsym</title><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="chordsym.parse" href="chordsym.parse.html" /><link rel="prev" title="chordsym.keys" href="chordsym.keys.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"auto");
+  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d88b86f9" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx_autodoc_typehints.css?v=057ac668" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  <meta property="og:type" content="website"/><meta property="og:title" content="chordsym.over_chord"/>
+    <meta name="twitter:card" content="summary"/>
+  
+<link rel="alternate" type="text/markdown" href="chordsym.over_chord.html.md">
+<link rel="describedby" href="../llms.txt" type="text/markdown">
+</head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../index.html">
+      
+      
+      <strong>chordsym</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../search.html" method="get">
+  <input type="text" name="q" placeholder="Search" />
+  <kbd>/</kbd>
+</form><div class="sy-head-socials">
+  <a href="https://github.com/thorwhalen/chordsym" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="0"><ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../api.html">API reference</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="chordsym.html">chordsym</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="chordsym.dialects.html">chordsym.dialects</a></li>
+<li class="toctree-l3"><a class="reference internal" href="chordsym.keys.html">chordsym.keys</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">chordsym.over_chord</a></li>
+<li class="toctree-l3"><a class="reference internal" href="chordsym.parse.html">chordsym.parse</a></li>
+<li class="toctree-l3"><a class="reference internal" href="chordsym.quality.html">chordsym.quality</a></li>
+<li class="toctree-l3"><a class="reference internal" href="chordsym.roman.html">chordsym.roman</a></li>
+<li class="toctree-l3"><a class="reference internal" href="chordsym.transpose.html">chordsym.transpose</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
+<li><a class="reference internal" href="#chordsym.over_chord.RULES_VERSION"><code class="docutils literal notranslate"><span class="pre">RULES_VERSION</span></code></a></li>
+<li><a class="reference internal" href="#chordsym.over_chord.chord_tone_name"><code class="docutils literal notranslate"><span class="pre">chord_tone_name()</span></code></a></li>
+<li><a class="reference internal" href="#chordsym.over_chord.note_over_chord"><code class="docutils literal notranslate"><span class="pre">note_over_chord()</span></code></a></li>
+</ul>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../index.html"><span itemprop="name">chordsym</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../api.html"><span itemprop="name">API reference</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="2" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="chordsym.html"><span itemprop="name">chordsym</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="3" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">chordsym.over_chord</strong>
+        <meta itemprop="position" content="4" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <article class="yue dark-code" role="main">
+          <section id="module-chordsym.over_chord">
+<span id="chordsym-over-chord"></span><h1>chordsym.over_chord<a class="headerlink" href="#module-chordsym.over_chord" title="Link to this heading">#</a></h1>
+<p>What a note is over a chord: its role (<code class="docutils literal notranslate"><span class="pre">3</span></code>, <code class="docutils literal notranslate"><span class="pre">b7</span></code>, <code class="docutils literal notranslate"><span class="pre">#11</span></code>) and whether it fits.</p>
+<p><a class="reference internal" href="#chordsym.over_chord.note_over_chord" title="chordsym.over_chord.note_over_chord"><code class="xref py py-func docutils literal notranslate"><span class="pre">note_over_chord()</span></code></a> names a note as the chord’s own tone or as an upper structure, and
+classes it by the chord-scale rules, version <a class="reference internal" href="#chordsym.over_chord.RULES_VERSION" title="chordsym.over_chord.RULES_VERSION"><code class="xref py py-data docutils literal notranslate"><span class="pre">RULES_VERSION</span></code></a>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">chord_tone</span></code>: one of the chord’s tones; its root always is, stated or not;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">avoid</span></code>: a half step above a chord tone (<code class="docutils literal notranslate"><span class="pre">11</span></code> over major, <code class="docutils literal notranslate"><span class="pre">b13</span></code> over minor, <code class="docutils literal notranslate"><span class="pre">b9</span></code>
+over anything but a dominant), or the third over a sus4 chord;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tension</span></code>: an upper structure that is available. The altered ones (<code class="docutils literal notranslate"><span class="pre">b9</span> <span class="pre">#9</span> <span class="pre">#11</span> <span class="pre">b13</span></code>)
+are over a dominant (<code class="docutils literal notranslate"><span class="pre">3</span></code> or <code class="docutils literal notranslate"><span class="pre">4</span></code>, with <code class="docutils literal notranslate"><span class="pre">b7</span></code>), as are the Lydian <code class="docutils literal notranslate"><span class="pre">#11</span></code> over a major
+chord and <code class="docutils literal notranslate"><span class="pre">b13</span></code> over a half-diminished one; a seventh over a chord without one is too;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">outside</span></code>: any other altered note, and a <code class="docutils literal notranslate"><span class="pre">b7</span></code> over a chord with a major seventh
+(over one with a 13 too, it is a half step above that: <code class="docutils literal notranslate"><span class="pre">avoid</span></code>).</p></li>
+</ul>
+<p>The chord is given as semitones above its root, so any chord will do, not only the
+qualities <a class="reference internal" href="chordsym.html#chordsym.quality_info" title="chordsym.quality_info"><code class="xref py py-func docutils literal notranslate"><span class="pre">chordsym.quality_info()</span></code></a> lists. Whether an <code class="docutils literal notranslate"><span class="pre">outside</span></code> note is a blue note is a
+question about the key, not the chord.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="n">note_over_chord</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="n">root</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">chord</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">7</span><span class="p">))</span>  <span class="c1"># F over C: the avoid 11</span>
+</span><span data-line="2"><span class="go">('11', 'avoid')</span>
+</span><span data-line="3"><span class="gp">&gt;&gt;&gt; </span><span class="n">note_over_chord</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="n">root</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">chord</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">7</span><span class="p">))</span>  <span class="c1"># F# over C: the Lydian #11</span>
+</span><span data-line="4"><span class="go">('#11', 'tension')</span>
+</span><span data-line="5"><span class="gp">&gt;&gt;&gt; </span><span class="n">note_over_chord</span><span class="p">(</span><span class="mi">69</span><span class="p">,</span> <span class="n">root</span><span class="o">=</span><span class="mi">65</span><span class="p">,</span> <span class="n">chord</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">7</span><span class="p">))</span>  <span class="c1"># A4 over F: pitches and pitch classes both work</span>
+</span><span data-line="6"><span class="go">('3', 'chord_tone')</span>
+</span></pre></div>
+</div>
+<p>From a chord symbol, the root is <code class="docutils literal notranslate"><span class="pre">parse_chord(s)[0]</span></code> and the tones are <code class="docutils literal notranslate"><span class="pre">chord_tones(s)</span></code>:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">chordsym</span><span class="w"> </span><span class="kn">import</span> <span class="n">chord_tones</span><span class="p">,</span> <span class="n">parse_chord</span>
+</span><span data-line="2"><span class="gp">&gt;&gt;&gt; </span><span class="n">root</span> <span class="o">=</span> <span class="n">parse_chord</span><span class="p">(</span><span class="s2">"G7"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+</span><span data-line="3"><span class="gp">&gt;&gt;&gt; </span><span class="n">note_over_chord</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="n">root</span><span class="o">=</span><span class="n">root</span><span class="p">,</span> <span class="n">chord</span><span class="o">=</span><span class="p">[</span><span class="n">t</span> <span class="o">-</span> <span class="n">root</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">chord_tones</span><span class="p">(</span><span class="s2">"G7"</span><span class="p">)])</span>  <span class="c1"># Ab over G7</span>
+</span><span data-line="4"><span class="go">('b9', 'tension')</span>
+</span></pre></div>
+</div>
+<p class="rubric">Module Attributes</p>
+<div class="table-wrapper autosummary longtable docutils container">
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#chordsym.over_chord.RULES_VERSION" title="chordsym.over_chord.RULES_VERSION"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RULES_VERSION</span></code></a></p></td>
+<td><p>The version of the classification rules; it changes when a role or a class does.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="rubric">Functions</p>
+<div class="table-wrapper autosummary longtable docutils container">
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#chordsym.over_chord.chord_tone_name" title="chordsym.over_chord.chord_tone_name"><code class="xref py py-obj docutils literal notranslate"><span class="pre">chord_tone_name</span></code></a>(interval, chord)</p></td>
+<td><p>The name, within <code class="docutils literal notranslate"><span class="pre">chord</span></code>, of its tone <code class="docutils literal notranslate"><span class="pre">interval</span></code> semitones above its root.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#chordsym.over_chord.note_over_chord" title="chordsym.over_chord.note_over_chord"><code class="xref py py-obj docutils literal notranslate"><span class="pre">note_over_chord</span></code></a>(pitch, *, root, chord)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(role,</span> <span class="pre">class)</span></code> of <code class="docutils literal notranslate"><span class="pre">pitch</span></code> over a chord: see the module's rules.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<dl class="py data">
+<dt class="sig sig-object py" id="chordsym.over_chord.RULES_VERSION">
+<span class="sig-prename descclassname"><span class="pre">chordsym.over_chord.</span></span><span class="sig-name descname"><span class="pre">RULES_VERSION</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2</span></span><a class="headerlink" href="#chordsym.over_chord.RULES_VERSION" title="Link to this definition">#</a></dt>
+<dd><p>The version of the classification rules; it changes when a role or a class does.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="chordsym.over_chord.chord_tone_name">
+<span class="sig-prename descclassname"><span class="pre">chordsym.over_chord.</span></span><span class="sig-name descname"><span class="pre">chord_tone_name</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">interval</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">chord</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/chordsym/over_chord.html#chord_tone_name"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#chordsym.over_chord.chord_tone_name" title="Link to this definition">#</a></dt>
+<dd><p>The name, within <code class="docutils literal notranslate"><span class="pre">chord</span></code>, of its tone <code class="docutils literal notranslate"><span class="pre">interval</span></code> semitones above its root.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="n">chord_tone_name</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">3</span><span class="p">)]</span>
+</span><span data-line="2"><span class="go">['R', '3', '5', 'b7', '#9']</span>
+</span><span data-line="3"><span class="gp">&gt;&gt;&gt; </span><span class="n">chord_tone_name</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">9</span><span class="p">)),</span> <span class="n">chord_tone_name</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">7</span><span class="p">)),</span> <span class="n">chord_tone_name</span><span class="p">(</span><span class="mi">11</span><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">11</span><span class="p">))</span>
+</span><span data-line="4"><span class="go">('bb7', '4', '7')</span>
+</span></pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="chordsym.over_chord.note_over_chord">
+<span class="sig-prename descclassname"><span class="pre">chordsym.over_chord.</span></span><span class="sig-name descname"><span class="pre">note_over_chord</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pitch</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">root</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">chord</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/chordsym/over_chord.html#note_over_chord"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#chordsym.over_chord.note_over_chord" title="Link to this definition">#</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">(role,</span> <span class="pre">class)</span></code> of <code class="docutils literal notranslate"><span class="pre">pitch</span></code> over a chord: see the module’s rules.</p>
+<p><code class="docutils literal notranslate"><span class="pre">pitch</span></code> and <code class="docutils literal notranslate"><span class="pre">root</span></code> are pitch classes or MIDI notes (only their difference counts);
+<code class="docutils literal notranslate"><span class="pre">chord</span></code> is the chord’s tones as semitones above its root, <code class="docutils literal notranslate"><span class="pre">(0,</span> <span class="pre">4,</span> <span class="pre">7,</span> <span class="pre">10)</span></code> for a
+dominant seventh. <code class="docutils literal notranslate"><span class="pre">class</span></code> is <code class="docutils literal notranslate"><span class="pre">chord_tone</span></code>, <code class="docutils literal notranslate"><span class="pre">tension</span></code>, <code class="docutils literal notranslate"><span class="pre">avoid</span></code> or <code class="docutils literal notranslate"><span class="pre">outside</span></code>.
+All are whole numbers (a float raises TypeError).</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="n">note_over_chord</span><span class="p">(</span><span class="mi">65</span><span class="p">,</span> <span class="n">root</span><span class="o">=</span><span class="mi">60</span><span class="p">,</span> <span class="n">chord</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">7</span><span class="p">)),</span> <span class="n">note_over_chord</span><span class="p">(</span><span class="mi">70</span><span class="p">,</span> <span class="n">root</span><span class="o">=</span><span class="mi">60</span><span class="p">,</span> <span class="n">chord</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">9</span><span class="p">))</span>
+</span><span data-line="2"><span class="go">(('11', 'avoid'), ('b7', 'avoid'))</span>
+</span><span data-line="3"><span class="gp">&gt;&gt;&gt; </span><span class="n">note_over_chord</span><span class="p">(</span><span class="mi">64</span><span class="p">,</span> <span class="n">root</span><span class="o">=</span><span class="mi">60</span><span class="p">,</span> <span class="n">chord</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">7</span><span class="p">)),</span> <span class="n">note_over_chord</span><span class="p">(</span><span class="mi">61</span><span class="p">,</span> <span class="n">root</span><span class="o">=</span><span class="mi">60</span><span class="p">,</span> <span class="n">chord</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">10</span><span class="p">))</span>
+</span><span data-line="4"><span class="go">(('3', 'avoid'), ('b9', 'tension'))</span>
+</span></pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="chordsym.keys.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Previous</span><div class="title">chordsym.keys</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="chordsym.parse.html">
+      <div class="page-info">
+        <span>Next</span>
+        <div class="title">chordsym.parse</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright">
+  <p>
+    Made with
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials">
+  <a href="https://github.com/thorwhalen/chordsym" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
+    </div>
+  </div>
+</footer>
+      <script src="../_static/documentation_options.js?v=3bbcec59"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=fd10adb8"></script>
+      <script src="../_static/shibuya.js?v=50760d75"></script></body>
+</html>

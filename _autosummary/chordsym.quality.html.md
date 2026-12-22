@@ -29,7 +29,7 @@ The detailed quality of a chord: one of 17 (`maj7`, `min7`, `hdim7`, `sus4`, …
 
 The 17 quality ids, in table order.
 
-### chordsym.quality.chord_quality(symbol, , dialect='default')
+### chordsym.quality.chord_quality(symbol, `*`, dialect='default')
 
 The detailed quality id of `symbol` (one of [`QUALITY_IDS`](#chordsym.quality.QUALITY_IDS)), or None for a non-chord.
 

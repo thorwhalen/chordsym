@@ -65,6 +65,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l2"><a class="reference internal" href="../../_autosummary/chordsym.html">chordsym</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../_autosummary/chordsym.dialects.html">chordsym.dialects</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../_autosummary/chordsym.keys.html">chordsym.keys</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/chordsym.over_chord.html">chordsym.over_chord</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../_autosummary/chordsym.parse.html">chordsym.parse</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../_autosummary/chordsym.quality.html">chordsym.quality</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../_autosummary/chordsym.roman.html">chordsym.roman</a></li>
@@ -118,7 +119,7 @@ data-aria-dark="Switch to auto color mode">
       <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
   <article class="yue dark-code" role="main">
           <h1>Source code for chordsym.keys</h1><div class="highlight"><pre>
-<span></span><span data-line="1"><span class="sd">"""What a chord does in a key: estimate a song's key from its chords, label chords by function.</span>
+<span></span><span data-line="1"><span class="sd">"""What a chord does in a key, and which key it is: from a song's chords, or from its notes.</span>
 </span><span data-line="2">
 </span><span data-line="3"><span class="sd">&gt;&gt;&gt; key = estimate_key(["G", "D", "Em", "C", "G", "D", "G"])</span>
 </span><span data-line="4"><span class="sd">&gt;&gt;&gt; key</span>
@@ -127,103 +128,253 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="7"><span class="sd">['tonic', 'diatonic', 'diatonic', 'outside', None]</span>
 </span><span data-line="8"><span class="sd">&gt;&gt;&gt; estimate_key(["Am", "Dm", "E7", "Am"])</span>
 </span><span data-line="9"><span class="sd">Key(tonic=9, minor=True)</span>
-</span><span data-line="10"><span class="sd">"""</span>
-</span><span data-line="11">
-</span><span data-line="12"><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
-</span><span data-line="13">
-</span><span data-line="14"><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span>
-</span><span data-line="15"><span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterable</span>
-</span><span data-line="16"><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
-</span><span data-line="17">
-</span><span data-line="18"><span class="kn">from</span><span class="w"> </span><span class="nn">chordsym</span><span class="w"> </span><span class="kn">import</span> <span class="n">_grammar</span>
-</span><span data-line="19"><span class="kn">from</span><span class="w"> </span><span class="nn">chordsym.dialects</span><span class="w"> </span><span class="kn">import</span> <span class="n">Dialect</span><span class="p">,</span> <span class="n">resolve_dialect</span>
-</span><span data-line="20"><span class="kn">from</span><span class="w"> </span><span class="nn">chordsym.parse</span><span class="w"> </span><span class="kn">import</span> <span class="n">parse_chord</span>
-</span><span data-line="21">
-</span><span data-line="22"><span class="n">_MAJOR_KEY</span> <span class="o">=</span> <span class="p">{</span><span class="n">degree</span><span class="p">:</span> <span class="nb">set</span><span class="p">(</span><span class="n">qs</span><span class="p">)</span> <span class="k">for</span> <span class="n">degree</span><span class="p">,</span> <span class="n">qs</span> <span class="ow">in</span> <span class="n">_grammar</span><span class="o">.</span><span class="n">MAJOR_KEY</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
-</span><span data-line="23"><span class="n">_MINOR_KEY</span> <span class="o">=</span> <span class="p">{</span><span class="n">degree</span><span class="p">:</span> <span class="nb">set</span><span class="p">(</span><span class="n">qs</span><span class="p">)</span> <span class="k">for</span> <span class="n">degree</span><span class="p">,</span> <span class="n">qs</span> <span class="ow">in</span> <span class="n">_grammar</span><span class="o">.</span><span class="n">MINOR_KEY</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
-</span><span data-line="24"><span class="n">_WEIGHTS</span> <span class="o">=</span> <span class="n">_grammar</span><span class="o">.</span><span class="n">KEY_WEIGHTS</span>
-</span><span data-line="25">
+</span><span data-line="10">
+</span><span data-line="11"><span class="sd">From notes, the key is found by Krumhansl and Schmuckler's method: correlate how much each</span>
+</span><span data-line="12"><span class="sd">pitch class sounds with a profile of how well it fits each of the 24 keys</span>
+</span><span data-line="13"><span class="sd">(:data:`KEY_PROFILES`).</span>
+</span><span data-line="14">
+</span><span data-line="15"><span class="sd">&gt;&gt;&gt; key_from_histogram([2, 0, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1])  # a C major scale, C twice</span>
+</span><span data-line="16"><span class="sd">(Key(tonic=0, minor=False), 0.6536...)</span>
+</span><span data-line="17"><span class="sd">"""</span>
+</span><span data-line="18">
+</span><span data-line="19"><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+</span><span data-line="20">
+</span><span data-line="21"><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+</span><span data-line="22"><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span>
+</span><span data-line="23"><span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">,</span> <span class="n">Sequence</span>
+</span><span data-line="24"><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+</span><span data-line="25"><span class="kn">from</span><span class="w"> </span><span class="nn">numbers</span><span class="w"> </span><span class="kn">import</span> <span class="n">Real</span>
 </span><span data-line="26">
+</span><span data-line="27"><span class="kn">from</span><span class="w"> </span><span class="nn">chordsym</span><span class="w"> </span><span class="kn">import</span> <span class="n">_grammar</span>
+</span><span data-line="28"><span class="kn">from</span><span class="w"> </span><span class="nn">chordsym.dialects</span><span class="w"> </span><span class="kn">import</span> <span class="n">Dialect</span><span class="p">,</span> <span class="n">resolve_dialect</span>
+</span><span data-line="29"><span class="kn">from</span><span class="w"> </span><span class="nn">chordsym.parse</span><span class="w"> </span><span class="kn">import</span> <span class="n">parse_chord</span>
+</span><span data-line="30">
+</span><span data-line="31"><span class="n">_MAJOR_KEY</span> <span class="o">=</span> <span class="p">{</span><span class="n">degree</span><span class="p">:</span> <span class="nb">set</span><span class="p">(</span><span class="n">qs</span><span class="p">)</span> <span class="k">for</span> <span class="n">degree</span><span class="p">,</span> <span class="n">qs</span> <span class="ow">in</span> <span class="n">_grammar</span><span class="o">.</span><span class="n">MAJOR_KEY</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+</span><span data-line="32"><span class="n">_MINOR_KEY</span> <span class="o">=</span> <span class="p">{</span><span class="n">degree</span><span class="p">:</span> <span class="nb">set</span><span class="p">(</span><span class="n">qs</span><span class="p">)</span> <span class="k">for</span> <span class="n">degree</span><span class="p">,</span> <span class="n">qs</span> <span class="ow">in</span> <span class="n">_grammar</span><span class="o">.</span><span class="n">MINOR_KEY</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+</span><span data-line="33"><span class="n">_WEIGHTS</span> <span class="o">=</span> <span class="n">_grammar</span><span class="o">.</span><span class="n">KEY_WEIGHTS</span>
+</span><span data-line="34">
+</span><span data-line="35"><span class="c1">#: The key profiles by name: 12 weights for a major key and 12 for a minor one, tonic first.</span>
+</span><span data-line="36"><span class="n">KEY_PROFILES</span> <span class="o">=</span> <span class="n">_grammar</span><span class="o">.</span><span class="n">KEY_PROFILES</span>
+</span><span data-line="37">
+</span><span data-line="38">
 <div class="viewcode-block" id="Key">
 <a class="viewcode-back" href="../../_autosummary/chordsym.keys.html#chordsym.Key">[docs]</a>
-</span><span data-line="27"><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span data-line="28"><span class="k">class</span><span class="w"> </span><span class="nc">Key</span><span class="p">:</span>
-</span><span data-line="29"><span class="w">    </span><span class="sd">"""A key: its tonic as a pitch class (C = 0, C# = 1, ... B = 11), major or minor."""</span>
-</span><span data-line="30">
-</span><span data-line="31">    <span class="n">tonic</span><span class="p">:</span> <span class="nb">int</span>
-</span><span data-line="32">    <span class="n">minor</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
-</span><span data-line="33">
-</span><span data-line="34">    <span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-</span><span data-line="35">        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">tonic</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">tonic</span><span class="p">,</span> <span class="nb">int</span><span class="p">):</span>
-</span><span data-line="36">            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Key tonic must be an int pitch class, not </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">tonic</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
-</span><span data-line="37">        <span class="k">if</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">tonic</span> <span class="o">&lt;</span> <span class="mi">12</span><span class="p">:</span>
-</span><span data-line="38">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Key tonic must be 0-11 (C = 0), not </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">tonic</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></div>
+</span><span data-line="39"><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span data-line="40"><span class="k">class</span><span class="w"> </span><span class="nc">Key</span><span class="p">:</span>
+</span><span data-line="41"><span class="w">    </span><span class="sd">"""A key: its tonic as a pitch class (C = 0, C# = 1, ... B = 11), major or minor."""</span>
+</span><span data-line="42">
+</span><span data-line="43">    <span class="n">tonic</span><span class="p">:</span> <span class="nb">int</span>
+</span><span data-line="44">    <span class="n">minor</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+</span><span data-line="45">
+</span><span data-line="46">    <span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+</span><span data-line="47">        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">tonic</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">tonic</span><span class="p">,</span> <span class="nb">int</span><span class="p">):</span>
+</span><span data-line="48">            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Key tonic must be an int pitch class, not </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">tonic</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="49">        <span class="k">if</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">tonic</span> <span class="o">&lt;</span> <span class="mi">12</span><span class="p">:</span>
+</span><span data-line="50">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Key tonic must be 0-11 (C = 0), not </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">tonic</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></div>
 
-</span><span data-line="39">
-</span><span data-line="40">
-</span><span data-line="41"><span class="k">def</span><span class="w"> </span><span class="nf">_function</span><span class="p">(</span><span class="n">parsed</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span> <span class="n">key</span><span class="p">:</span> <span class="n">Key</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span data-line="42">    <span class="n">root</span><span class="p">,</span> <span class="n">quality</span> <span class="o">=</span> <span class="n">parsed</span>
-</span><span data-line="43">    <span class="n">degree</span> <span class="o">=</span> <span class="p">(</span><span class="n">root</span> <span class="o">-</span> <span class="n">key</span><span class="o">.</span><span class="n">tonic</span><span class="p">)</span> <span class="o">%</span> <span class="mi">12</span>
-</span><span data-line="44">    <span class="n">qualities</span> <span class="o">=</span> <span class="p">(</span><span class="n">_MINOR_KEY</span> <span class="k">if</span> <span class="n">key</span><span class="o">.</span><span class="n">minor</span> <span class="k">else</span> <span class="n">_MAJOR_KEY</span><span class="p">)</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">degree</span><span class="p">)</span>
-</span><span data-line="45">    <span class="k">if</span> <span class="n">qualities</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="p">(</span><span class="n">quality</span> <span class="o">!=</span> <span class="s2">"open"</span> <span class="ow">and</span> <span class="n">quality</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">qualities</span><span class="p">):</span>
-</span><span data-line="46">        <span class="k">return</span> <span class="s2">"outside"</span>
-</span><span data-line="47">    <span class="k">return</span> <span class="s2">"tonic"</span> <span class="k">if</span> <span class="n">degree</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="s2">"diatonic"</span>
-</span><span data-line="48">
-</span><span data-line="49">
+</span><span data-line="51">
+</span><span data-line="52">
+</span><span data-line="53"><span class="k">def</span><span class="w"> </span><span class="nf">_function</span><span class="p">(</span><span class="n">parsed</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span> <span class="n">key</span><span class="p">:</span> <span class="n">Key</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span data-line="54">    <span class="n">root</span><span class="p">,</span> <span class="n">quality</span> <span class="o">=</span> <span class="n">parsed</span>
+</span><span data-line="55">    <span class="n">degree</span> <span class="o">=</span> <span class="p">(</span><span class="n">root</span> <span class="o">-</span> <span class="n">key</span><span class="o">.</span><span class="n">tonic</span><span class="p">)</span> <span class="o">%</span> <span class="mi">12</span>
+</span><span data-line="56">    <span class="n">qualities</span> <span class="o">=</span> <span class="p">(</span><span class="n">_MINOR_KEY</span> <span class="k">if</span> <span class="n">key</span><span class="o">.</span><span class="n">minor</span> <span class="k">else</span> <span class="n">_MAJOR_KEY</span><span class="p">)</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">degree</span><span class="p">)</span>
+</span><span data-line="57">    <span class="k">if</span> <span class="n">qualities</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="p">(</span><span class="n">quality</span> <span class="o">!=</span> <span class="s2">"open"</span> <span class="ow">and</span> <span class="n">quality</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">qualities</span><span class="p">):</span>
+</span><span data-line="58">        <span class="k">return</span> <span class="s2">"outside"</span>
+</span><span data-line="59">    <span class="k">return</span> <span class="s2">"tonic"</span> <span class="k">if</span> <span class="n">degree</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="s2">"diatonic"</span>
+</span><span data-line="60">
+</span><span data-line="61">
 <div class="viewcode-block" id="chord_function">
 <a class="viewcode-back" href="../../_autosummary/chordsym.keys.html#chordsym.chord_function">[docs]</a>
-</span><span data-line="50"><span class="k">def</span><span class="w"> </span><span class="nf">chord_function</span><span class="p">(</span>
-</span><span data-line="51">    <span class="n">symbol</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="n">Key</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">dialect</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Dialect</span> <span class="o">=</span> <span class="s2">"default"</span>
-</span><span data-line="52"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="53"><span class="w">    </span><span class="sd">"""``"tonic"``, ``"diatonic"`` or ``"outside"`` in ``key``; None if ``symbol`` is not a chord.</span>
-</span><span data-line="54">
-</span><span data-line="55"><span class="sd">    ``dialect`` names how ``symbol`` is spelled, as in :func:`chordsym.parse_chord`.</span>
-</span><span data-line="56"><span class="sd">    """</span>
-</span><span data-line="57">    <span class="n">parsed</span> <span class="o">=</span> <span class="n">parse_chord</span><span class="p">(</span><span class="n">symbol</span><span class="p">,</span> <span class="n">dialect</span><span class="o">=</span><span class="n">dialect</span><span class="p">)</span>
-</span><span data-line="58">    <span class="k">return</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">parsed</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_function</span><span class="p">(</span><span class="n">parsed</span><span class="p">,</span> <span class="n">key</span><span class="p">)</span></div>
+</span><span data-line="62"><span class="k">def</span><span class="w"> </span><span class="nf">chord_function</span><span class="p">(</span>
+</span><span data-line="63">    <span class="n">symbol</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="n">Key</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">dialect</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Dialect</span> <span class="o">=</span> <span class="s2">"default"</span>
+</span><span data-line="64"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="65"><span class="w">    </span><span class="sd">"""``"tonic"``, ``"diatonic"`` or ``"outside"`` in ``key``; None if ``symbol`` is not a chord.</span>
+</span><span data-line="66">
+</span><span data-line="67"><span class="sd">    ``dialect`` names how ``symbol`` is spelled, as in :func:`chordsym.parse_chord`.</span>
+</span><span data-line="68"><span class="sd">    """</span>
+</span><span data-line="69">    <span class="n">parsed</span> <span class="o">=</span> <span class="n">parse_chord</span><span class="p">(</span><span class="n">symbol</span><span class="p">,</span> <span class="n">dialect</span><span class="o">=</span><span class="n">dialect</span><span class="p">)</span>
+</span><span data-line="70">    <span class="k">return</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">parsed</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_function</span><span class="p">(</span><span class="n">parsed</span><span class="p">,</span> <span class="n">key</span><span class="p">)</span></div>
 
-</span><span data-line="59">
-</span><span data-line="60">
+</span><span data-line="71">
+</span><span data-line="72">
 <div class="viewcode-block" id="estimate_key">
 <a class="viewcode-back" href="../../_autosummary/chordsym.keys.html#chordsym.estimate_key">[docs]</a>
-</span><span data-line="61"><span class="k">def</span><span class="w"> </span><span class="nf">estimate_key</span><span class="p">(</span>
-</span><span data-line="62">    <span class="n">symbols</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">dialect</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Dialect</span> <span class="o">=</span> <span class="s2">"default"</span>
-</span><span data-line="63"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Key</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="64"><span class="w">    </span><span class="sd">"""The key that best explains a song's chords, in order; None if there are no chords.</span>
-</span><span data-line="65">
-</span><span data-line="66"><span class="sd">    Each chord scores for a key when it belongs to it, and more when it is its</span>
-</span><span data-line="67"><span class="sd">    tonic; a song that starts or ends on a key's tonic chord scores extra for</span>
-</span><span data-line="68"><span class="sd">    that key. Ties go to the major key, and to the lower tonic. ``dialect`` names</span>
-</span><span data-line="69"><span class="sd">    how ``symbols`` are spelled, as in :func:`chordsym.parse_chord`.</span>
-</span><span data-line="70">
-</span><span data-line="71"><span class="sd">    &gt;&gt;&gt; estimate_key(["Cs", "Fs", "Gs", "Cs"], dialect="chordonomicon")</span>
-</span><span data-line="72"><span class="sd">    Key(tonic=1, minor=False)</span>
-</span><span data-line="73"><span class="sd">    """</span>
-</span><span data-line="74">    <span class="n">normalise</span> <span class="o">=</span> <span class="n">resolve_dialect</span><span class="p">(</span>
-</span><span data-line="75">        <span class="n">dialect</span>
-</span><span data-line="76">    <span class="p">)</span>  <span class="c1"># an unknown dialect raises, even with no symbols</span>
-</span><span data-line="77">    <span class="n">chords</span> <span class="o">=</span> <span class="p">[</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="p">(</span><span class="n">parse_chord</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">dialect</span><span class="o">=</span><span class="n">normalise</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">symbols</span><span class="p">)</span> <span class="k">if</span> <span class="n">p</span><span class="p">]</span>
-</span><span data-line="78">    <span class="k">if</span> <span class="ow">not</span> <span class="n">chords</span><span class="p">:</span>
-</span><span data-line="79">        <span class="k">return</span> <span class="kc">None</span>
-</span><span data-line="80">    <span class="c1"># Each distinct chord is scored once per key, times how often it occurs. That equals</span>
-</span><span data-line="81">    <span class="c1"># adding each occurrence's weight in turn because the weights are integers (exact in</span>
-</span><span data-line="82">    <span class="c1"># floating point in any order; tests/test_chordsym.py checks they stay integers).</span>
-</span><span data-line="83">    <span class="c1"># Still an explicit loop, not sum(), which compensates float rounding on Python 3.12+.</span>
-</span><span data-line="84">    <span class="n">counts</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="n">chords</span><span class="p">)</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
-</span><span data-line="85">    <span class="n">ends</span> <span class="o">=</span> <span class="p">(</span><span class="n">chords</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">chords</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
-</span><span data-line="86">    <span class="n">best</span><span class="p">,</span> <span class="n">best_score</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"-inf"</span><span class="p">)</span>
-</span><span data-line="87">    <span class="k">for</span> <span class="n">tonic</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">12</span><span class="p">):</span>
-</span><span data-line="88">        <span class="k">for</span> <span class="n">minor</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">False</span><span class="p">,</span> <span class="kc">True</span><span class="p">):</span>
-</span><span data-line="89">            <span class="n">key</span> <span class="o">=</span> <span class="n">Key</span><span class="p">(</span><span class="n">tonic</span><span class="p">,</span> <span class="n">minor</span><span class="p">)</span>
-</span><span data-line="90">            <span class="n">score</span> <span class="o">=</span> <span class="mf">0.0</span>
-</span><span data-line="91">            <span class="k">for</span> <span class="n">parsed</span><span class="p">,</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">counts</span><span class="p">:</span>
-</span><span data-line="92">                <span class="n">score</span> <span class="o">+=</span> <span class="n">n</span> <span class="o">*</span> <span class="n">_WEIGHTS</span><span class="p">[</span><span class="n">_function</span><span class="p">(</span><span class="n">parsed</span><span class="p">,</span> <span class="n">key</span><span class="p">)]</span>
-</span><span data-line="93">            <span class="k">for</span> <span class="n">parsed</span> <span class="ow">in</span> <span class="n">ends</span><span class="p">:</span>
-</span><span data-line="94">                <span class="k">if</span> <span class="n">_function</span><span class="p">(</span><span class="n">parsed</span><span class="p">,</span> <span class="n">key</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"tonic"</span><span class="p">:</span>
-</span><span data-line="95">                    <span class="n">score</span> <span class="o">+=</span> <span class="n">_WEIGHTS</span><span class="p">[</span><span class="s2">"ends"</span><span class="p">]</span>
-</span><span data-line="96">            <span class="k">if</span> <span class="n">score</span> <span class="o">&gt;</span> <span class="n">best_score</span><span class="p">:</span>
-</span><span data-line="97">                <span class="n">best</span><span class="p">,</span> <span class="n">best_score</span> <span class="o">=</span> <span class="n">key</span><span class="p">,</span> <span class="n">score</span>
-</span><span data-line="98">    <span class="k">return</span> <span class="n">best</span></div>
+</span><span data-line="73"><span class="k">def</span><span class="w"> </span><span class="nf">estimate_key</span><span class="p">(</span>
+</span><span data-line="74">    <span class="n">symbols</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">dialect</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Dialect</span> <span class="o">=</span> <span class="s2">"default"</span>
+</span><span data-line="75"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Key</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="76"><span class="w">    </span><span class="sd">"""The key that best explains a song's chords, in order; None if there are no chords.</span>
+</span><span data-line="77">
+</span><span data-line="78"><span class="sd">    Each chord scores for a key when it belongs to it, and more when it is its</span>
+</span><span data-line="79"><span class="sd">    tonic; a song that starts or ends on a key's tonic chord scores extra for</span>
+</span><span data-line="80"><span class="sd">    that key. Ties go to the major key, and to the lower tonic. ``dialect`` names</span>
+</span><span data-line="81"><span class="sd">    how ``symbols`` are spelled, as in :func:`chordsym.parse_chord`.</span>
+</span><span data-line="82">
+</span><span data-line="83"><span class="sd">    &gt;&gt;&gt; estimate_key(["Cs", "Fs", "Gs", "Cs"], dialect="chordonomicon")</span>
+</span><span data-line="84"><span class="sd">    Key(tonic=1, minor=False)</span>
+</span><span data-line="85"><span class="sd">    """</span>
+</span><span data-line="86">    <span class="n">normalise</span> <span class="o">=</span> <span class="n">resolve_dialect</span><span class="p">(</span>
+</span><span data-line="87">        <span class="n">dialect</span>
+</span><span data-line="88">    <span class="p">)</span>  <span class="c1"># an unknown dialect raises, even with no symbols</span>
+</span><span data-line="89">    <span class="n">chords</span> <span class="o">=</span> <span class="p">[</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="p">(</span><span class="n">parse_chord</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">dialect</span><span class="o">=</span><span class="n">normalise</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">symbols</span><span class="p">)</span> <span class="k">if</span> <span class="n">p</span><span class="p">]</span>
+</span><span data-line="90">    <span class="k">if</span> <span class="ow">not</span> <span class="n">chords</span><span class="p">:</span>
+</span><span data-line="91">        <span class="k">return</span> <span class="kc">None</span>
+</span><span data-line="92">    <span class="c1"># Each distinct chord is scored once per key, times how often it occurs. That equals</span>
+</span><span data-line="93">    <span class="c1"># adding each occurrence's weight in turn because the weights are integers (exact in</span>
+</span><span data-line="94">    <span class="c1"># floating point in any order; tests/test_chordsym.py checks they stay integers).</span>
+</span><span data-line="95">    <span class="c1"># Still an explicit loop, not sum(), which compensates float rounding on Python 3.12+.</span>
+</span><span data-line="96">    <span class="n">counts</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="n">chords</span><span class="p">)</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+</span><span data-line="97">    <span class="n">ends</span> <span class="o">=</span> <span class="p">(</span><span class="n">chords</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">chords</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+</span><span data-line="98">    <span class="n">best</span><span class="p">,</span> <span class="n">best_score</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"-inf"</span><span class="p">)</span>
+</span><span data-line="99">    <span class="k">for</span> <span class="n">tonic</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">12</span><span class="p">):</span>
+</span><span data-line="100">        <span class="k">for</span> <span class="n">minor</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">False</span><span class="p">,</span> <span class="kc">True</span><span class="p">):</span>
+</span><span data-line="101">            <span class="n">key</span> <span class="o">=</span> <span class="n">Key</span><span class="p">(</span><span class="n">tonic</span><span class="p">,</span> <span class="n">minor</span><span class="p">)</span>
+</span><span data-line="102">            <span class="n">score</span> <span class="o">=</span> <span class="mf">0.0</span>
+</span><span data-line="103">            <span class="k">for</span> <span class="n">parsed</span><span class="p">,</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">counts</span><span class="p">:</span>
+</span><span data-line="104">                <span class="n">score</span> <span class="o">+=</span> <span class="n">n</span> <span class="o">*</span> <span class="n">_WEIGHTS</span><span class="p">[</span><span class="n">_function</span><span class="p">(</span><span class="n">parsed</span><span class="p">,</span> <span class="n">key</span><span class="p">)]</span>
+</span><span data-line="105">            <span class="k">for</span> <span class="n">parsed</span> <span class="ow">in</span> <span class="n">ends</span><span class="p">:</span>
+</span><span data-line="106">                <span class="k">if</span> <span class="n">_function</span><span class="p">(</span><span class="n">parsed</span><span class="p">,</span> <span class="n">key</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"tonic"</span><span class="p">:</span>
+</span><span data-line="107">                    <span class="n">score</span> <span class="o">+=</span> <span class="n">_WEIGHTS</span><span class="p">[</span><span class="s2">"ends"</span><span class="p">]</span>
+</span><span data-line="108">            <span class="k">if</span> <span class="n">score</span> <span class="o">&gt;</span> <span class="n">best_score</span><span class="p">:</span>
+</span><span data-line="109">                <span class="n">best</span><span class="p">,</span> <span class="n">best_score</span> <span class="o">=</span> <span class="n">key</span><span class="p">,</span> <span class="n">score</span>
+</span><span data-line="110">    <span class="k">return</span> <span class="n">best</span></div>
+
+</span><span data-line="111">
+</span><span data-line="112">
+</span><span data-line="113"><span class="c1">#: Two correlations closer than this are the same fit; float noise is far smaller.</span>
+</span><span data-line="114"><span class="n">_SAME_FIT</span> <span class="o">=</span> <span class="mf">1e-9</span>
+</span><span data-line="115">
+</span><span data-line="116"><span class="c1">#: A spread this small, in weights whose largest is about 1, is rounding (of float64 durations) and not music.</span>
+</span><span data-line="117"><span class="n">_FLAT</span> <span class="o">=</span> <span class="mf">1e-9</span>
+</span><span data-line="118">
+</span><span data-line="119">
+</span><span data-line="120"><span class="k">def</span><span class="w"> </span><span class="nf">_profile</span><span class="p">(</span><span class="n">profile</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span data-line="121">    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">profile</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+</span><span data-line="122">        <span class="k">if</span> <span class="n">profile</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">KEY_PROFILES</span><span class="p">:</span>
+</span><span data-line="123">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+</span><span data-line="124">                <span class="sa">f</span><span class="s2">"Unknown key profile </span><span class="si">{</span><span class="n">profile</span><span class="si">!r}</span><span class="s2">; one of </span><span class="si">{</span><span class="nb">tuple</span><span class="p">(</span><span class="n">KEY_PROFILES</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+</span><span data-line="125">            <span class="p">)</span>
+</span><span data-line="126">        <span class="k">return</span> <span class="n">KEY_PROFILES</span><span class="p">[</span><span class="n">profile</span><span class="p">]</span>
+</span><span data-line="127">    <span class="n">missing</span> <span class="o">=</span> <span class="p">[</span><span class="n">mode</span> <span class="k">for</span> <span class="n">mode</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"major"</span><span class="p">,</span> <span class="s2">"minor"</span><span class="p">)</span> <span class="k">if</span> <span class="n">mode</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">profile</span><span class="p">]</span>
+</span><span data-line="128">    <span class="k">if</span> <span class="n">missing</span><span class="p">:</span>
+</span><span data-line="129">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"A key profile has 12 weights for each mode; no </span><span class="si">{</span><span class="n">missing</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="130">    <span class="k">return</span> <span class="p">{</span>
+</span><span data-line="131">        <span class="n">mode</span><span class="p">:</span> <span class="n">_twelve</span><span class="p">(</span><span class="n">profile</span><span class="p">[</span><span class="n">mode</span><span class="p">],</span> <span class="s2">"A key profile"</span><span class="p">)</span> <span class="k">for</span> <span class="n">mode</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"major"</span><span class="p">,</span> <span class="s2">"minor"</span><span class="p">)</span>
+</span><span data-line="132">    <span class="p">}</span>
+</span><span data-line="133">
+</span><span data-line="134">
+</span><span data-line="135"><span class="k">def</span><span class="w"> </span><span class="nf">_twelve</span><span class="p">(</span><span class="n">values</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">what</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
+</span><span data-line="136"><span class="w">    </span><span class="sd">"""``values`` checked (12 finite numbers, none negative), as floats whose largest is 1.</span>
+</span><span data-line="137">
+</span><span data-line="138"><span class="sd">    Only their proportions matter to a correlation, and at that scale its squares can</span>
+</span><span data-line="139"><span class="sd">    neither overflow nor vanish.</span>
+</span><span data-line="140"><span class="sd">    """</span>
+</span><span data-line="141">    <span class="n">given</span> <span class="o">=</span> <span class="p">[</span><span class="n">values</span><span class="p">]</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">)</span> <span class="k">else</span> <span class="nb">list</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
+</span><span data-line="142">    <span class="n">error</span> <span class="o">=</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">what</span><span class="si">}</span><span class="s2"> is 12 finite numbers, none negative, not </span><span class="si">{</span><span class="n">given</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="143">    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">given</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">12</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span>
+</span><span data-line="144">        <span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">Real</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">given</span>
+</span><span data-line="145">    <span class="p">):</span>
+</span><span data-line="146">        <span class="k">raise</span> <span class="n">error</span>
+</span><span data-line="147">    <span class="k">try</span><span class="p">:</span>
+</span><span data-line="148">        <span class="n">out</span> <span class="o">=</span> <span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">given</span><span class="p">]</span>
+</span><span data-line="149">    <span class="k">except</span> <span class="ne">OverflowError</span><span class="p">:</span>  <span class="c1"># an int or a fraction beyond the largest float</span>
+</span><span data-line="150">        <span class="k">raise</span> <span class="n">error</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
+</span><span data-line="151">    <span class="k">if</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="ow">and</span> <span class="n">v</span> <span class="o">&gt;=</span> <span class="mi">0</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">out</span><span class="p">):</span>
+</span><span data-line="152">        <span class="k">raise</span> <span class="n">error</span>
+</span><span data-line="153">    <span class="n">largest</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
+</span><span data-line="154">    <span class="k">return</span> <span class="p">[</span><span class="n">v</span> <span class="o">/</span> <span class="n">largest</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">out</span><span class="p">]</span> <span class="k">if</span> <span class="n">largest</span> <span class="k">else</span> <span class="n">out</span>
+</span><span data-line="155">
+</span><span data-line="156">
+</span><span data-line="157"><span class="k">def</span><span class="w"> </span><span class="nf">_correlation</span><span class="p">(</span><span class="n">xs</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">ys</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">float</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+</span><span data-line="158"><span class="w">    </span><span class="sd">"""Pearson's correlation; 0 when either side is flat (it favours no pitch class), or flat</span>
+</span><span data-line="159"><span class="sd">    but for float noise: twelve equal totals of durations rarely come out equal to the last bit.</span>
+</span><span data-line="160">
+</span><span data-line="161"><span class="sd">    Explicit loops, not ``sum()``, which compensates float rounding on Python 3.12+ and</span>
+</span><span data-line="162"><span class="sd">    would then differ from the TypeScript twin.</span>
+</span><span data-line="163"><span class="sd">    """</span>
+</span><span data-line="164">    <span class="k">if</span> <span class="nb">max</span><span class="p">(</span><span class="n">xs</span><span class="p">)</span> <span class="o">-</span> <span class="nb">min</span><span class="p">(</span><span class="n">xs</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">_FLAT</span> <span class="ow">or</span> <span class="nb">max</span><span class="p">(</span><span class="n">ys</span><span class="p">)</span> <span class="o">-</span> <span class="nb">min</span><span class="p">(</span><span class="n">ys</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">_FLAT</span><span class="p">:</span>
+</span><span data-line="165">        <span class="k">return</span> <span class="mf">0.0</span>
+</span><span data-line="166">    <span class="n">mean_x</span> <span class="o">=</span> <span class="n">mean_y</span> <span class="o">=</span> <span class="n">xy</span> <span class="o">=</span> <span class="n">xx</span> <span class="o">=</span> <span class="n">yy</span> <span class="o">=</span> <span class="mf">0.0</span>
+</span><span data-line="167">    <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">xs</span><span class="p">,</span> <span class="n">ys</span><span class="p">):</span>
+</span><span data-line="168">        <span class="n">mean_x</span> <span class="o">+=</span> <span class="n">x</span>
+</span><span data-line="169">        <span class="n">mean_y</span> <span class="o">+=</span> <span class="n">y</span>
+</span><span data-line="170">    <span class="n">mean_x</span> <span class="o">/=</span> <span class="nb">len</span><span class="p">(</span><span class="n">xs</span><span class="p">)</span>
+</span><span data-line="171">    <span class="n">mean_y</span> <span class="o">/=</span> <span class="nb">len</span><span class="p">(</span><span class="n">ys</span><span class="p">)</span>
+</span><span data-line="172">    <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">xs</span><span class="p">,</span> <span class="n">ys</span><span class="p">):</span>
+</span><span data-line="173">        <span class="n">dx</span><span class="p">,</span> <span class="n">dy</span> <span class="o">=</span> <span class="n">x</span> <span class="o">-</span> <span class="n">mean_x</span><span class="p">,</span> <span class="n">y</span> <span class="o">-</span> <span class="n">mean_y</span>
+</span><span data-line="174">        <span class="n">xy</span> <span class="o">+=</span> <span class="n">dx</span> <span class="o">*</span> <span class="n">dy</span>
+</span><span data-line="175">        <span class="n">xx</span> <span class="o">+=</span> <span class="n">dx</span> <span class="o">*</span> <span class="n">dx</span>
+</span><span data-line="176">        <span class="n">yy</span> <span class="o">+=</span> <span class="n">dy</span> <span class="o">*</span> <span class="n">dy</span>
+</span><span data-line="177">    <span class="n">spread</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">xx</span><span class="p">)</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">yy</span><span class="p">)</span>
+</span><span data-line="178">    <span class="k">return</span> <span class="n">xy</span> <span class="o">/</span> <span class="n">spread</span> <span class="k">if</span> <span class="n">spread</span> <span class="k">else</span> <span class="mf">0.0</span>
+</span><span data-line="179">
+</span><span data-line="180">
+</span><span data-line="181"><span class="k">def</span><span class="w"> </span><span class="nf">_best_first</span><span class="p">(</span><span class="n">scores</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">Key</span><span class="p">,</span> <span class="nb">float</span><span class="p">]])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">Key</span><span class="p">,</span> <span class="nb">float</span><span class="p">]]:</span>
+</span><span data-line="182"><span class="w">    </span><span class="sd">"""``scores`` sorted, those within 1e-9 of the best of their group in the order given.</span>
+</span><span data-line="183">
+</span><span data-line="184"><span class="sd">    Two keys that fit equally well differ by float noise, which must not pick between them.</span>
+</span><span data-line="185"><span class="sd">    """</span>
+</span><span data-line="186">    <span class="n">order</span> <span class="o">=</span> <span class="p">{</span><span class="n">key</span><span class="p">:</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">_</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">scores</span><span class="p">)}</span>
+</span><span data-line="187">    <span class="n">out</span><span class="p">,</span> <span class="n">group</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[]</span>
+</span><span data-line="188">    <span class="k">for</span> <span class="n">scored</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">scores</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">scored</span><span class="p">:</span> <span class="o">-</span><span class="n">scored</span><span class="p">[</span><span class="mi">1</span><span class="p">]):</span>
+</span><span data-line="189">        <span class="k">if</span> <span class="n">group</span> <span class="ow">and</span> <span class="n">group</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">scored</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">_SAME_FIT</span><span class="p">:</span>
+</span><span data-line="190">            <span class="n">out</span> <span class="o">+=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">group</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">scored</span><span class="p">:</span> <span class="n">order</span><span class="p">[</span><span class="n">scored</span><span class="p">[</span><span class="mi">0</span><span class="p">]])</span>
+</span><span data-line="191">            <span class="n">group</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span data-line="192">        <span class="n">group</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">scored</span><span class="p">)</span>
+</span><span data-line="193">    <span class="k">return</span> <span class="n">out</span> <span class="o">+</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">group</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">scored</span><span class="p">:</span> <span class="n">order</span><span class="p">[</span><span class="n">scored</span><span class="p">[</span><span class="mi">0</span><span class="p">]])</span>
+</span><span data-line="194">
+</span><span data-line="195">
+<div class="viewcode-block" id="key_scores">
+<a class="viewcode-back" href="../../_autosummary/chordsym.keys.html#chordsym.key_scores">[docs]</a>
+</span><span data-line="196"><span class="k">def</span><span class="w"> </span><span class="nf">key_scores</span><span class="p">(</span>
+</span><span data-line="197">    <span class="n">histogram</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">profile</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">dict</span> <span class="o">=</span> <span class="s2">"krumhansl_kessler"</span>
+</span><span data-line="198"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">Key</span><span class="p">,</span> <span class="nb">float</span><span class="p">]]:</span>
+</span><span data-line="199"><span class="w">    </span><span class="sd">"""All 24 keys with how well each fits ``histogram`` (a correlation, -1 to 1), best first.</span>
+</span><span data-line="200">
+</span><span data-line="201"><span class="sd">    ``histogram`` is how much each pitch class sounds, C first: 12 counts or total durations</span>
+</span><span data-line="202"><span class="sd">    (a list, not a mapping from pitch class to count).</span>
+</span><span data-line="203"><span class="sd">    ``profile`` is a name in :data:`KEY_PROFILES`, or your own ``{"major": 12 weights,</span>
+</span><span data-line="204"><span class="sd">    "minor": 12 weights}``, tonic first. Ties go to the lower tonic, then to the major key.</span>
+</span><span data-line="205">
+</span><span data-line="206"><span class="sd">    &gt;&gt;&gt; [key for key, _ in key_scores([1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1])[:2]]</span>
+</span><span data-line="207"><span class="sd">    [Key(tonic=0, minor=False), Key(tonic=9, minor=True)]</span>
+</span><span data-line="208"><span class="sd">    """</span>
+</span><span data-line="209">    <span class="n">weights</span> <span class="o">=</span> <span class="n">_profile</span><span class="p">(</span><span class="n">profile</span><span class="p">)</span>
+</span><span data-line="210">    <span class="n">hist</span> <span class="o">=</span> <span class="n">_twelve</span><span class="p">(</span><span class="n">histogram</span><span class="p">,</span> <span class="s2">"A pitch-class histogram"</span><span class="p">)</span>
+</span><span data-line="211">    <span class="n">scores</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span data-line="212">    <span class="k">for</span> <span class="n">tonic</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">12</span><span class="p">):</span>
+</span><span data-line="213">        <span class="n">from_tonic</span> <span class="o">=</span> <span class="n">hist</span><span class="p">[</span><span class="n">tonic</span><span class="p">:]</span> <span class="o">+</span> <span class="n">hist</span><span class="p">[:</span><span class="n">tonic</span><span class="p">]</span>
+</span><span data-line="214">        <span class="k">for</span> <span class="n">minor</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">False</span><span class="p">,</span> <span class="kc">True</span><span class="p">):</span>
+</span><span data-line="215">            <span class="n">mode</span> <span class="o">=</span> <span class="n">weights</span><span class="p">[</span><span class="s2">"minor"</span> <span class="k">if</span> <span class="n">minor</span> <span class="k">else</span> <span class="s2">"major"</span><span class="p">]</span>
+</span><span data-line="216">            <span class="n">scores</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">Key</span><span class="p">(</span><span class="n">tonic</span><span class="p">,</span> <span class="n">minor</span><span class="p">),</span> <span class="n">_correlation</span><span class="p">(</span><span class="n">from_tonic</span><span class="p">,</span> <span class="n">mode</span><span class="p">)))</span>
+</span><span data-line="217">    <span class="k">return</span> <span class="n">_best_first</span><span class="p">(</span><span class="n">scores</span><span class="p">)</span></div>
+
+</span><span data-line="218">
+</span><span data-line="219">
+<div class="viewcode-block" id="key_from_histogram">
+<a class="viewcode-back" href="../../_autosummary/chordsym.keys.html#chordsym.key_from_histogram">[docs]</a>
+</span><span data-line="220"><span class="k">def</span><span class="w"> </span><span class="nf">key_from_histogram</span><span class="p">(</span>
+</span><span data-line="221">    <span class="n">histogram</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">profile</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">dict</span> <span class="o">=</span> <span class="s2">"krumhansl_kessler"</span>
+</span><span data-line="222"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Key</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="223"><span class="w">    </span><span class="sd">"""``(key, confidence)`` of the best key for a pitch-class histogram; None if it is empty.</span>
+</span><span data-line="224">
+</span><span data-line="225"><span class="sd">    Arguments as in :func:`key_scores`. The confidence is the best key's correlation, scaled</span>
+</span><span data-line="226"><span class="sd">    down when its lead over the runner-up is under 0.2: near 1 for a clear, well-fitting key,</span>
+</span><span data-line="227"><span class="sd">    near 0 for a near-tie, often between a major key and its relative minor. It ranks results</span>
+</span><span data-line="228"><span class="sd">    and is not a probability.</span>
+</span><span data-line="229">
+</span><span data-line="230"><span class="sd">    &gt;&gt;&gt; key_from_histogram([0] * 12) is None</span>
+</span><span data-line="231"><span class="sd">    True</span>
+</span><span data-line="232"><span class="sd">    &gt;&gt;&gt; key_from_histogram([1] * 12)  # every pitch class alike: no key stands out</span>
+</span><span data-line="233"><span class="sd">    (Key(tonic=0, minor=False), 0.0)</span>
+</span><span data-line="234"><span class="sd">    """</span>
+</span><span data-line="235">    <span class="n">hist</span> <span class="o">=</span> <span class="n">histogram</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">histogram</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">)</span> <span class="k">else</span> <span class="nb">list</span><span class="p">(</span><span class="n">histogram</span><span class="p">)</span>
+</span><span data-line="236">    <span class="n">scores</span> <span class="o">=</span> <span class="n">key_scores</span><span class="p">(</span><span class="n">hist</span><span class="p">,</span> <span class="n">profile</span><span class="o">=</span><span class="n">profile</span><span class="p">)</span>
+</span><span data-line="237">    <span class="k">if</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span><span class="n">hist</span><span class="p">):</span>
+</span><span data-line="238">        <span class="k">return</span> <span class="kc">None</span>
+</span><span data-line="239">    <span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">best</span><span class="p">),</span> <span class="p">(</span><span class="n">_</span><span class="p">,</span> <span class="n">second</span><span class="p">)</span> <span class="o">=</span> <span class="n">scores</span><span class="p">[:</span><span class="mi">2</span><span class="p">]</span>
+</span><span data-line="240">    <span class="c1"># A tie's order can put the key that is behind by float noise first: no lead either way.</span>
+</span><span data-line="241">    <span class="n">lead</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="nb">max</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">best</span> <span class="o">-</span> <span class="n">second</span><span class="p">)</span> <span class="o">/</span> <span class="n">_grammar</span><span class="o">.</span><span class="n">KEY_CLEAR_MARGIN</span><span class="p">)</span>
+</span><span data-line="242">    <span class="k">return</span> <span class="n">key</span><span class="p">,</span> <span class="nb">max</span><span class="p">(</span><span class="n">best</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span> <span class="o">*</span> <span class="n">lead</span></div>
 
 </span></pre></div>
         </article><button class="back-to-top" type="button">
@@ -252,7 +403,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="../../_static/documentation_options.js?v=0c446633"></script>
+      <script src="../../_static/documentation_options.js?v=3bbcec59"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>

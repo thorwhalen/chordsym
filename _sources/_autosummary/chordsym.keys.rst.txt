@@ -4,12 +4,20 @@ chordsym.keys
 .. automodule:: chordsym.keys
 
    
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      KEY_PROFILES
+   
    .. rubric:: Functions
 
    .. autosummary::
    
       chord_function
       estimate_key
+      key_from_histogram
+      key_scores
    
    .. rubric:: Classes
 

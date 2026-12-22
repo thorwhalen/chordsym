@@ -29,7 +29,7 @@ True
 | [`realise`](#chordsym.roman.realise)(token, key, \*[, minor_reference])   | The chord symbol of Roman numeral `token` in `key`; None if `token` is not a numeral.   |
 |-----------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------|
 
-### chordsym.roman.realise(token, key, , minor_reference='parallel')
+### chordsym.roman.realise(token, key, `*`, minor_reference='parallel')
 
 The chord symbol of Roman numeral `token` in `key`; None if `token` is not a numeral.
 

@@ -5,19 +5,17 @@ orphan: true
 
 # About this build
 
-This documentation was built on **2026-12-05 22:15 UTC** from commit <a href="https://github.com/thorwhalen/chordsym/commit/6ceb08f45a84b92221d168e85ff0d15fd0ec2736"><code>6ceb08f</code></a> on branch <code>main</code>, for **chordsym 0.0.11** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-22 03:18 UTC** from commit <a href="https://github.com/thorwhalen/chordsym/commit/977920ddeeebbcedefb4ec22478611cd7150b1d6"><code>977920d</code></a> on branch <code>main</code>, for **chordsym 0.0.12** (from <code>pyproject.toml</code>).
 
-:::{warning}
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.11) is behind the latest release on PyPI (0.0.12): `pip install chordsym` gives newer code than these docs describe.
+:::{note}
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 :::
 
 ## Source
 
 | | |
 |---|---|
-| Commit | <a href="https://github.com/thorwhalen/chordsym/commit/6ceb08f45a84b92221d168e85ff0d15fd0ec2736"><code>6ceb08f45a84b92221d168e85ff0d15fd0ec2736</code></a> |
+| Commit | <a href="https://github.com/thorwhalen/chordsym/commit/977920ddeeebbcedefb4ec22478611cd7150b1d6"><code>977920ddeeebbcedefb4ec22478611cd7150b1d6</code></a> |
 | Branch | <code>main</code> |
 | Tags at this commit | none |
 | Working tree | clean |
@@ -28,9 +26,9 @@ The documentation and the package may be misaligned:
 | | |
 |---|---|
 | Repository | <code>thorwhalen/chordsym</code> |
-| Run | <a href="https://github.com/thorwhalen/chordsym/actions/runs/47575748839">47575748839</a> |
+| Run | <a href="https://github.com/thorwhalen/chordsym/actions/runs/50961672294">50961672294</a> |
 | Ref | <code>refs/heads/main</code> |
-| Event commit | <code>6ceb08f45a84b92221d168e85ff0d15fd0ec2736</code> (in the history of the built commit) |
+| Event commit | <code>977920ddeeebbcedefb4ec22478611cd7150b1d6</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -55,13 +53,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/chordsym/0.0.12/">0.0.12</a>, newer than the documented version (0.0.11).
+Latest release: <a href="https://pypi.org/project/chordsym/0.0.12/">0.0.12</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/chordsym && cd chordsym
-git checkout 6ceb08f45a84b92221d168e85ff0d15fd0ec2736
+git checkout 977920ddeeebbcedefb4ec22478611cd7150b1d6
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

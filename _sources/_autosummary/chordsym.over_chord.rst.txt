@@ -1,0 +1,19 @@
+chordsym.over\_chord
+====================
+
+.. automodule:: chordsym.over_chord
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      RULES_VERSION
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      chord_tone_name
+      note_over_chord
+   

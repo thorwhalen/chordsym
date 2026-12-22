@@ -18,7 +18,7 @@ Move chord symbols by semitones, spelled for the target key.
 | [`transposition_table`](#chordsym.transpose.transposition_table)(symbols, semitones, \*[, ...]) | The chords of a song moved by `semitones`, spelled for the new key.             |
 | [`uses_flats`](#chordsym.transpose.uses_flats)(key)                                    | Whether chords in `key` are spelled with flats (Bb, Eb) rather than sharps.     |
 
-### chordsym.transpose.key_name(key, , flats=None)
+### chordsym.transpose.key_name(key, `*`, flats=None)
 
 `"G"`, `"Bb"`, `"F#m"`: the key spelled as its tonic chord.
 
@@ -30,7 +30,7 @@ Move chord symbols by semitones, spelled for the target key.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### chordsym.transpose.respell(symbol, , flats)
+### chordsym.transpose.respell(symbol, `*`, flats)
 
 `symbol` with the same pitches, its root and bass spelled with flats or sharps.
 
@@ -44,7 +44,7 @@ Move chord symbols by semitones, spelled for the target key.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### chordsym.transpose.transpose_chord(symbol, semitones, , flats=None)
+### chordsym.transpose.transpose_chord(symbol, semitones, `*`, flats=None)
 
 `symbol` moved by `semitones`: root and bass move, the rest is kept as written.
 
@@ -70,7 +70,7 @@ is read (a Chordonomicon `Cs` or a Harte `C:maj7` comes back unchanged).
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### chordsym.transpose.transposition_table(symbols, semitones, , key=None, dialect='default')
+### chordsym.transpose.transposition_table(symbols, semitones, `*`, key=None, dialect='default')
 
 The chords of a song moved by `semitones`, spelled for the new key.
 

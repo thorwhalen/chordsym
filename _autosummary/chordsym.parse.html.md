@@ -37,7 +37,7 @@ Other spellings are read through a `dialect` (see [`chordsym.dialects`](chordsym
 
 How many distinct `(symbol, dialect)` results [`parse_chord()`](#chordsym.parse.parse_chord) remembers.
 
-### chordsym.parse.chord_tones(symbol, , dialect='default', bass_first=True)
+### chordsym.parse.chord_tones(symbol, `*`, dialect='default', bass_first=True)
 
 The chord’s pitch classes, bass first (the root, or the bass of a slash chord).
 
@@ -63,7 +63,7 @@ sevenths (`7`, `maj7`/`Δ`/`∆`, `dim7`/`o7`, `m7b5`), sixths and added ninths.
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`int`](https://docs.python.org/3/builtins/functions.html#int), [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)] | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### chordsym.parse.is_chord_token(token, , dialect='default')
+### chordsym.parse.is_chord_token(token, `*`, dialect='default')
 
 True if `token` reads as a chord symbol (`G`, `F#m7b5`, `E7(#9)`, `C/G`).
 
@@ -80,7 +80,7 @@ function into the default spelling (see [`chordsym.dialects`](chordsym.dialects.
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### chordsym.parse.parse_chord(symbol, , dialect='default')
+### chordsym.parse.parse_chord(symbol, `*`, dialect='default')
 
 `(root pitch class, quality)`, or None for what is not a chord.
 
@@ -109,7 +109,7 @@ sharing them is safe.
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`int`](https://docs.python.org/3/builtins/functions.html#int), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)] | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### chordsym.parse.slash_bass(symbol, , dialect='default')
+### chordsym.parse.slash_bass(symbol, `*`, dialect='default')
 
 The bass pitch class of a slash chord, or None (not a chord, or no bass).
 

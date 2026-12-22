@@ -13,7 +13,10 @@
       chord_tones
       estimate_key
       is_chord_token
+      key_from_histogram
       key_name
+      key_scores
+      note_over_chord
       parse_chord
       quality_info
       realise
@@ -37,6 +40,7 @@
 
    dialects
    keys
+   over_chord
    parse
    quality
    roman
