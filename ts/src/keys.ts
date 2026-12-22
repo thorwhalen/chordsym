@@ -140,7 +140,7 @@ function resolveProfile(profile: string | KeyProfile): KeyProfile {
   return KEY_PROFILES[profile as KeyProfileName];
 }
 
-/** A spread this small, in weights whose largest is about 1, is rounding and not music. */
+/** A spread this small, in weights whose largest is about 1, is rounding (of float64 durations) and not music. */
 const FLAT = 1e-9;
 
 /**

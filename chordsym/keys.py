@@ -113,7 +113,7 @@ def estimate_key(
 #: Two correlations closer than this are the same fit; float noise is far smaller.
 _SAME_FIT = 1e-9
 
-#: A spread this small, in weights whose largest is about 1, is rounding and not music.
+#: A spread this small, in weights whose largest is about 1, is rounding (of float64 durations) and not music.
 _FLAT = 1e-9
 
 
