@@ -466,3 +466,39 @@ MINOR_KEY = {
 #: Key estimation: score of a chord that is the key's tonic, a diatonic chord, and the
 #: bonus for a song starting or ending on the tonic chord.
 KEY_WEIGHTS = {"tonic": 2.0, "diatonic": 1.0, "outside": 0.0, "ends": 2.0}
+
+#: Key finding by profile: how well each pitch class (semitones above the tonic) fits a
+#: major and a minor key. Krumhansl and Kessler's probe-tone ratings (Krumhansl, *Cognitive
+#: Foundations of Musical Pitch*, 1990); Temperley's (*The Cognition of Basic Musical
+#: Structures*, 2001); Albrecht and Shanahan's (*Music Perception* 31(1), 2013).
+KEY_PROFILES = {
+    "krumhansl_kessler": {
+        "major": (6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88),
+        "minor": (6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17),
+    },
+    "temperley": {
+        "major": (5.0, 2.0, 3.5, 2.0, 4.5, 4.0, 2.0, 4.5, 2.0, 3.5, 1.5, 4.0),
+        "minor": (5.0, 2.0, 3.5, 4.5, 2.0, 4.0, 2.0, 4.5, 3.5, 2.0, 1.5, 4.0),
+    },
+    "albrecht_shanahan": {
+        "major": (0.238, 0.006, 0.111, 0.006, 0.137, 0.094, 0.016, 0.214, 0.009, 0.080, 0.008, 0.081),
+        "minor": (0.220, 0.006, 0.104, 0.123, 0.019, 0.103, 0.012, 0.214, 0.062, 0.022, 0.061, 0.052),
+    },
+}  # fmt: skip
+
+#: The lead of the best key over the runner-up (in correlation) from which it counts as clear.
+KEY_CLEAR_MARGIN = 0.2
+
+#: The version of the rules that class a note over a chord (``chordsym.over_chord``): raise it
+#: when a note's role or class changes, so labels stored with it can be told apart. Version 1 is
+#: leadchart's; version 2 puts a b7 outside a chord that states a major seventh, and names
+#: the second of a sus4 chord with a seventh (C9sus4) its 9.
+NOTE_RULES_VERSION = 2
+
+#: A note that is not a chord tone, by semitones above the chord's root (0, the root, always is one).
+UPPER_NAMES = (
+    "R", "b9", "9", "#9", "3", "11", "#11", "5", "b13", "13", "b7", "7",
+)  # fmt: skip
+
+#: The upper structures that are altered: at home over a dominant chord only.
+ALTERED_TENSIONS = ("b9", "#9", "#11", "b13")

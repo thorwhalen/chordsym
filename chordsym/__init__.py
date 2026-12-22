@@ -7,8 +7,16 @@
 ((6, 'minor'), (0, 'major'))
 """
 
-from chordsym.keys import Key, chord_function, estimate_key
+from chordsym.keys import (
+    KEY_PROFILES,
+    Key,
+    chord_function,
+    estimate_key,
+    key_from_histogram,
+    key_scores,
+)
 from chordsym.dialects import DIALECTS, Dialect
+from chordsym.over_chord import note_over_chord
 from chordsym.parse import chord_tones, is_chord_token, parse_chord, slash_bass
 from chordsym.quality import QUALITY_IDS, chord_quality, quality_info
 from chordsym.roman import realise
@@ -23,6 +31,7 @@ from chordsym.transpose import (
 __all__ = [
     "DIALECTS",
     "Dialect",
+    "KEY_PROFILES",
     "Key",
     "QUALITY_IDS",
     "chord_function",
@@ -30,7 +39,10 @@ __all__ = [
     "chord_tones",
     "estimate_key",
     "is_chord_token",
+    "key_from_histogram",
     "key_name",
+    "key_scores",
+    "note_over_chord",
     "parse_chord",
     "quality_info",
     "realise",

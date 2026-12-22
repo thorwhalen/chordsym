@@ -29,6 +29,7 @@ sys.path.insert(0, str(ROOT))
 
 import chordsym  # noqa: E402
 from chordsym import _grammar  # noqa: E402
+from chordsym._fixtures import to_json  # noqa: E402
 
 ROOTS = [letter + acc for letter in "ABCDEFG" for acc in ("", "#", "b")]
 QUALITIES = [
@@ -97,14 +98,16 @@ _NODE = r"""
 import { readFileSync } from "node:fs";
 const [dist, inputPath] = process.argv.slice(1);
 const c = await import(dist);
-const { tokens, songs, dialectTokens, dialectSongs, dialects } = JSON.parse(readFileSync(inputPath, "utf-8"));
+const { tokens, songs, dialectTokens, dialectSongs, dialects, chords, histograms, profiles } = JSON.parse(readFileSync(inputPath, "utf-8"));
 const out = { tokens: tokens.map((t) => [c.isChordToken(t), c.parseChord(t), c.chordTones(t),
   [-13, -1, 1, 5, 11].flatMap((k) => [false, true].map((flats) => c.transposeChord(t, k, { flats })))]),
   songs: songs.map((s) => [c.estimateKey(s), ...[3, -4].map((k) => {
     const r = c.transpositionTable(s, k); return { ...r, chords: [...r.chords] }; })]),
   dialectTokens: dialectTokens.map((t) => dialects.map((dialect) => [c.isChordToken(t, { dialect }),
     c.parseChord(t, { dialect }), c.chordTones(t, { dialect })])),
-  dialectSongs: dialectSongs.map((s) => dialects.map((dialect) => c.estimateKey(s, { dialect }))) };
+  dialectSongs: dialectSongs.map((s) => dialects.map((dialect) => c.estimateKey(s, { dialect }))),
+  chords: chords.map((chord) => [...Array(12).keys()].map((p) => c.noteOverChord(p, { root: 0, chord }))),
+  histograms: histograms.map((h) => profiles.map((profile) => [c.keyScores(h, { profile }), c.keyFromHistogram(h, { profile })])) };
 process.stdout.write(JSON.stringify(out));
 """
 
@@ -138,7 +141,33 @@ def dialect_corpus() -> list[str]:
     return list(dict.fromkeys(out + ["N", "X", "<verse_1>"]))  # fmt: skip
 
 
-def python_outputs(tokens, songs, dialect_tokens=(), dialect_songs=()):
+def all_chords() -> list[list[int]]:
+    """Every chord there is, as semitones above its root: the 2,048 sets of other tones."""
+    others = range(1, 12)
+    return [
+        [0, *tones]
+        for n in range(len(others) + 1)
+        for tones in itertools.combinations(others, n)
+    ]
+
+
+def random_histograms(n: int, seed: int = 23) -> list[list[float]]:
+    """Pitch-class histograms: note durations, some with few notes (so with ties)."""
+    rng = random.Random(seed)
+    out = []
+    for _ in range(n):
+        histogram = [0.0] * 12
+        for _ in range(rng.randint(0, 30)):
+            histogram[rng.randrange(12)] += rng.choice((0.25, 1 / 3, 0.5, 1, 1.5, 0.1))
+        # Durations in any unit: a correlation sees only their proportions.
+        scale = rng.choice((1, 1, 1, 1e-200, 1e-9, 1e200))
+        out.append([v * scale for v in histogram])
+    return out
+
+
+def python_outputs(
+    tokens, songs, dialect_tokens=(), dialect_songs=(), chords=(), histograms=()
+):
     """What the Python twin returns, in the JSON form the Node side produces."""
 
     def j(x):
@@ -164,7 +193,24 @@ def python_outputs(tokens, songs, dialect_tokens=(), dialect_songs=()):
             for t in dialect_tokens
         ],
         "dialectSongs": [[key(chordsym.estimate_key(s, dialect=d)) for d in DIALECTS] for s in dialect_songs],
+        "chords": [[j(chordsym.note_over_chord(p, root=0, chord=c)) for p in range(12)] for c in chords],
+        "histograms": [
+            [to_json([chordsym.key_scores(h, profile=p), chordsym.key_from_histogram(h, profile=p)])
+             for p in chordsym.KEY_PROFILES]
+            for h in histograms
+        ],
     }  # fmt: skip
+
+
+def _as_js(value):
+    """``value`` with whole floats as ints: JavaScript has one number type and writes ``1``."""
+    if isinstance(value, float) and value.is_integer():
+        return int(value)
+    if isinstance(value, list):
+        return [_as_js(v) for v in value]
+    if isinstance(value, dict):
+        return {k: _as_js(v) for k, v in value.items()}
+    return value
 
 
 def sample_into_fixtures(n: int, *, seed: int = 20261110) -> int:
@@ -228,6 +274,9 @@ def main() -> int:
         "dialectTokens": dialect_tokens,
         "dialectSongs": dialect_songs,
         "dialects": DIALECTS,
+        "chords": all_chords(),
+        "histograms": random_histograms(2000),
+        "profiles": list(chordsym.KEY_PROFILES),
     }
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
         json.dump(inputs, f, ensure_ascii=False)
@@ -237,17 +286,26 @@ def main() -> int:
         capture_output=True, text=True, check=True,
     )  # fmt: skip
     ts = json.loads(node.stdout)
-    py = python_outputs(tokens, songs, dialect_tokens, dialect_songs)
-    kinds = ("tokens", "songs", "dialectTokens", "dialectSongs")
+    py = python_outputs(
+        tokens,
+        songs,
+        dialect_tokens,
+        dialect_songs,
+        inputs["chords"],
+        inputs["histograms"],
+    )
+    kinds = ("tokens", "songs", "dialectTokens", "dialectSongs", "chords", "histograms")
     bad = [
         (kind, inputs[kind][i])
         for kind in kinds
         for i, (a, b) in enumerate(zip(ts[kind], py[kind]))
-        if json.dumps(a) != json.dumps(b)
+        if json.dumps(a) != json.dumps(_as_js(b))
     ]
     print(
         f"{len(tokens)} tokens, {len(songs)} songs, {len(dialect_tokens)} dialect tokens "
-        f"x {len(DIALECTS)} dialects, {len(dialect_songs)} dialect songs: {len(bad)} mismatches"
+        f"x {len(DIALECTS)} dialects, {len(dialect_songs)} dialect songs, "
+        f"{len(inputs['chords'])} chords x 12 notes, {len(inputs['histograms'])} histograms: "
+        f"{len(bad)} mismatches"
     )
     for kind, item in bad[:10]:
         print(" ", kind, repr(item))
