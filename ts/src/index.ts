@@ -35,7 +35,8 @@ export {
   type KeyProfileName,
   type KeyProfileOptions,
 } from "./keys.js";
-export { noteOverChord, RULES_VERSION, type NoteClass } from "./overChord.js";
+export { NOTE_RULES_VERSION } from "./grammar.generated.js";
+export { noteOverChord, type NoteClass } from "./overChord.js";
 export { realise } from "./roman.js";
 export {
   chordQuality,

@@ -159,7 +159,9 @@ def random_histograms(n: int, seed: int = 23) -> list[list[float]]:
         histogram = [0.0] * 12
         for _ in range(rng.randint(0, 30)):
             histogram[rng.randrange(12)] += rng.choice((0.25, 1 / 3, 0.5, 1, 1.5, 0.1))
-        out.append(histogram)
+        # Durations in any unit: a correlation sees only their proportions.
+        scale = rng.choice((1, 1, 1, 1e-200, 1e-9, 1e200))
+        out.append([v * scale for v in histogram])
     return out
 
 

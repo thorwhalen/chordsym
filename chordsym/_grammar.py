@@ -490,8 +490,10 @@ KEY_PROFILES = {
 KEY_CLEAR_MARGIN = 0.2
 
 #: The version of the rules that class a note over a chord (``chordsym.over_chord``): raise it
-#: when a note's role or class changes, so labels stored with it can be told apart.
-NOTE_RULES_VERSION = 1
+#: when a note's role or class changes, so labels stored with it can be told apart. Version 1 is
+#: leadchart's; version 2 puts a b7 outside a chord that states a major seventh, and names
+#: the second of a sus4 chord with a seventh (C9sus4) its 9.
+NOTE_RULES_VERSION = 2
 
 #: A note that is not a chord tone, by semitones above the chord's root (0, the root, always is one).
 UPPER_NAMES = (

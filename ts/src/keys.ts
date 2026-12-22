@@ -111,17 +111,25 @@ export interface KeyProfileOptions {
   profile?: KeyProfileName | KeyProfile;
 }
 
-/** `values` as a list, checked: 12 finite numbers, none negative. */
+/**
+ * `values` checked (12 finite numbers, none negative), scaled so the largest is 1: only their
+ * proportions matter to a correlation, and at that scale its squares can neither overflow nor vanish.
+ */
 function twelve(values: Iterable<number>, what: string): number[] {
   const out = [...values];
   if (out.length !== 12 || !out.every((v) => Number.isFinite(v) && v >= 0)) {
     throw new RangeError(`chordsym: ${what} is 12 finite numbers, none negative, not ${JSON.stringify(out)}`);
   }
-  return out;
+  const largest = Math.max(...out);
+  return largest === 0 ? out : out.map((v) => v / largest);
 }
 
 function resolveProfile(profile: string | KeyProfile): KeyProfile {
   if (typeof profile !== "string") {
+    const missing = (["major", "minor"] as const).filter((mode) => profile[mode] === undefined);
+    if (missing.length > 0) {
+      throw new RangeError(`chordsym: a key profile has 12 weights for each mode; no ${missing.join(", ")}`);
+    }
     return { major: twelve(profile.major, "a key profile"), minor: twelve(profile.minor, "a key profile") };
   }
   if (!Object.hasOwn(KEY_PROFILES, profile)) {
@@ -153,7 +161,27 @@ function correlation(xs: readonly number[], ys: readonly number[]): number {
     xx += dx * dx;
     yy += dy * dy;
   }
-  return xy / (Math.sqrt(xx) * Math.sqrt(yy));
+  const spread = Math.sqrt(xx) * Math.sqrt(yy);
+  return spread === 0 ? 0 : xy / spread;
+}
+
+/** Two correlations closer than this are the same fit; float noise is far smaller. */
+const SAME_FIT = 1e-9;
+
+/** `scores` sorted, those within `SAME_FIT` of the best of their group in the order given. */
+function bestFirst(scores: readonly [Key, number][]): [Key, number][] {
+  const order = new Map(scores.map((scored, i) => [scored, i]));
+  const inOrder = (group: [Key, number][]) => group.sort((a, b) => order.get(a)! - order.get(b)!);
+  const out: [Key, number][] = [];
+  let group: [Key, number][] = [];
+  for (const scored of [...scores].sort((a, b) => b[1] - a[1])) {
+    if (group.length > 0 && group[0]![1] - scored[1] > SAME_FIT) {
+      out.push(...inOrder(group));
+      group = [];
+    }
+    group.push(scored);
+  }
+  return [...out, ...inOrder(group)];
 }
 
 /**
@@ -171,9 +199,7 @@ export function keyScores(histogram: Iterable<number>, options: KeyProfileOption
       scores.push([makeKey(tonic, minor), correlation(fromTonic, minor ? weights.minor : weights.major)]);
     }
   }
-  // Compared to nine decimals: two keys that fit equally well differ by float noise.
-  const rank = (score: number) => Math.floor(score * 1e9 + 0.5);
-  return scores.sort((a, b) => rank(b[1]) - rank(a[1]));
+  return bestFirst(scores);
 }
 
 /**

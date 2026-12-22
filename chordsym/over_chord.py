@@ -8,8 +8,8 @@ classes it by the chord-scale rules, version :data:`RULES_VERSION`:
   over anything but a dominant), or the third over a sus4 chord;
 - ``tension``: an upper structure that is available. The altered ones (``b9 #9 #11 b13``)
   are over a dominant (``3`` or ``4``, with ``b7``), as are the Lydian ``#11`` over a major
-  chord and ``b13`` over a half-diminished one; a seventh the chord does not state is too;
-- ``outside``: any other altered note.
+  chord and ``b13`` over a half-diminished one; a seventh over a chord without one is too;
+- ``outside``: any other altered note, and a ``b7`` over a chord with a major seventh.
 
 The chord is given as semitones above its root, so any chord will do, not only the
 qualities :func:`chordsym.quality_info` lists. Whether an ``outside`` note is a blue note is a
@@ -33,6 +33,7 @@ From a chord symbol, the root is ``parse_chord(s)[0]`` and the tones are ``chord
 from __future__ import annotations
 
 from collections.abc import Iterable
+from operator import index
 
 from chordsym import _grammar
 
@@ -48,13 +49,13 @@ def chord_tone_name(interval: int, chord: Iterable[int]) -> str:
     >>> chord_tone_name(9, (0, 3, 6, 9)), chord_tone_name(5, (0, 5, 7)), chord_tone_name(11, (0, 4, 7, 11))
     ('bb7', '4', '7')
     """
-    tones = {c % 12 for c in chord}
+    tones = {index(c) % 12 for c in chord}
     has_third = bool(tones & {3, 4})
     seventh = bool(tones & {10, 11})
     return {
         0: "R",
         1: "b9",
-        2: "9" if has_third else "2",
+        2: "9" if has_third or (5 in tones and seventh) else "2",
         3: "#9" if 4 in tones else "b3",
         4: "3",
         5: "11" if has_third else "4",
@@ -64,7 +65,7 @@ def chord_tone_name(interval: int, chord: Iterable[int]) -> str:
         9: "bb7" if {3, 6} <= tones and not seventh else "13" if seventh else "6",
         10: "b7",
         11: "7",
-    }[interval % 12]
+    }[index(interval) % 12]
 
 
 def note_over_chord(pitch: int, *, root: int, chord: Iterable[int]) -> tuple[str, str]:
@@ -73,14 +74,15 @@ def note_over_chord(pitch: int, *, root: int, chord: Iterable[int]) -> tuple[str
     ``pitch`` and ``root`` are pitch classes or MIDI notes (only their difference counts);
     ``chord`` is the chord's tones as semitones above its root, ``(0, 4, 7, 10)`` for a
     dominant seventh. ``class`` is ``chord_tone``, ``tension``, ``avoid`` or ``outside``.
+    All are whole numbers (a float raises TypeError).
 
     >>> note_over_chord(65, root=60, chord=(0, 4, 7)), note_over_chord(70, root=60, chord=(0, 3, 6, 9))
     (('11', 'avoid'), ('b7', 'avoid'))
     >>> note_over_chord(64, root=60, chord=(0, 5, 7)), note_over_chord(61, root=60, chord=(0, 5, 7, 10))
     (('3', 'avoid'), ('b9', 'tension'))
     """
-    tones = {0, *(c % 12 for c in chord)}
-    interval = (pitch - root) % 12
+    tones = {0, *(index(c) % 12 for c in chord)}
+    interval = (index(pitch) - index(root)) % 12
     if interval in tones:
         return chord_tone_name(interval, tones), "chord_tone"
     # A minor third is a b3 over a chord without a major third (sus, power), else a #9.
@@ -92,8 +94,8 @@ def note_over_chord(pitch: int, *, root: int, chord: Iterable[int]) -> tuple[str
         return role, "avoid"  # the third against a suspended fourth
     if (interval - 1) % 12 in tones and not (dominant and altered):
         return role, "avoid"  # a half step above a chord tone
-    if interval in (10, 11) and not tones & {9, 10, 11}:
-        return role, "tension"  # a seventh the chord does not state
+    if interval == 10 and 11 in tones:
+        return role, "outside"  # a b7 against a stated major seventh
     if altered and not dominant:
         lydian = role == "#11" and 4 in tones
         locrian = role == "b13" and {3, 6} <= tones

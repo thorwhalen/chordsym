@@ -22,6 +22,7 @@ import math
 from collections import Counter
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
+from numbers import Real
 
 from chordsym import _grammar
 from chordsym.dialects import Dialect, resolve_dialect
@@ -109,6 +110,10 @@ def estimate_key(
     return best
 
 
+#: Two correlations closer than this are the same fit; float noise is far smaller.
+_SAME_FIT = 1e-9
+
+
 def _profile(profile: str | dict) -> dict:
     if isinstance(profile, str):
         if profile not in KEY_PROFILES:
@@ -116,17 +121,34 @@ def _profile(profile: str | dict) -> dict:
                 f"Unknown key profile {profile!r}; one of {tuple(KEY_PROFILES)}"
             )
         return KEY_PROFILES[profile]
+    missing = [mode for mode in ("major", "minor") if mode not in profile]
+    if missing:
+        raise ValueError(f"A key profile has 12 weights for each mode; no {missing}")
     return {
-        mode: _twelve(profile[mode], "a key profile") for mode in ("major", "minor")
+        mode: _twelve(profile[mode], "A key profile") for mode in ("major", "minor")
     }
 
 
 def _twelve(values: Iterable[float], what: str) -> list[float]:
-    """``values`` as a list, checked: 12 finite numbers, none negative."""
-    out = list(values)
-    if len(out) != 12 or not all(math.isfinite(v) and v >= 0 for v in out):
-        raise ValueError(f"{what} is 12 finite numbers, none negative, not {out!r}")
-    return out
+    """``values`` checked (12 finite numbers, none negative), as floats whose largest is 1.
+
+    Only their proportions matter to a correlation, and at that scale its squares can
+    neither overflow nor vanish.
+    """
+    given = list(values)
+    error = ValueError(f"{what} is 12 finite numbers, none negative, not {given!r}")
+    if len(given) != 12 or not all(
+        isinstance(v, Real) and not isinstance(v, bool) for v in given
+    ):
+        raise error
+    try:
+        out = [float(v) for v in given]
+    except OverflowError:  # an int or a fraction beyond the largest float
+        raise error from None
+    if not all(math.isfinite(v) and v >= 0 for v in out):
+        raise error
+    largest = max(out)
+    return [v / largest for v in out] if largest else out
 
 
 def _correlation(xs: Sequence[float], ys: Sequence[float]) -> float:
@@ -148,7 +170,23 @@ def _correlation(xs: Sequence[float], ys: Sequence[float]) -> float:
         xy += dx * dy
         xx += dx * dx
         yy += dy * dy
-    return xy / (math.sqrt(xx) * math.sqrt(yy))
+    spread = math.sqrt(xx) * math.sqrt(yy)
+    return xy / spread if spread else 0.0
+
+
+def _best_first(scores: list[tuple[Key, float]]) -> list[tuple[Key, float]]:
+    """``scores`` sorted, those within 1e-9 of the best of their group in the order given.
+
+    Two keys that fit equally well differ by float noise, which must not pick between them.
+    """
+    order = {key: i for i, (key, _) in enumerate(scores)}
+    out, group = [], []
+    for scored in sorted(scores, key=lambda scored: -scored[1]):
+        if group and group[0][1] - scored[1] > _SAME_FIT:
+            out += sorted(group, key=lambda scored: order[scored[0]])
+            group = []
+        group.append(scored)
+    return out + sorted(group, key=lambda scored: order[scored[0]])
 
 
 def key_scores(
@@ -171,8 +209,7 @@ def key_scores(
         for minor in (False, True):
             mode = weights["minor" if minor else "major"]
             scores.append((Key(tonic, minor), _correlation(from_tonic, mode)))
-    # Compared to nine decimals: two keys that fit equally well differ by float noise.
-    return sorted(scores, key=lambda scored: -math.floor(scored[1] * 1e9 + 0.5))
+    return _best_first(scores)
 
 
 def key_from_histogram(
@@ -195,5 +232,6 @@ def key_from_histogram(
     if not any(hist):
         return None
     (key, best), (_, second) = scores[:2]
+    # A tie's order can put the key that is behind by float noise first: no lead either way.
     lead = min(1.0, max(0.0, best - second) / _grammar.KEY_CLEAR_MARGIN)
     return key, max(best, 0.0) * lead

@@ -24,6 +24,11 @@ MAJOR, MINOR, DOMINANT = (0, 4, 7), (0, 3, 7), (0, 4, 7, 10)
         (8, (0, 3, 6, 10), ("b13", "tension")),
         (11, DOMINANT, ("7", "avoid")),  # a major seventh against a stated b7
         (10, MAJOR, ("b7", "tension")),  # a seventh the chord does not state
+        (10, (0, 4, 7, 11), ("b7", "outside")),  # a b7 against a stated major seventh
+        (10, (0, 3, 7, 11), ("b7", "outside")),
+        (2, (0, 5, 7, 10, 2), ("9", "chord_tone")),  # C9sus4
+        (2, (0, 2, 7), ("2", "chord_tone")),  # Csus2
+        (2, (0, 5, 7, 2), ("2", "chord_tone")),  # no seventh, so no ninth
         (0, (4, 7, 10), ("R", "chord_tone")),  # a rootless voicing still has its root
     ],
 )
@@ -62,7 +67,53 @@ def test_ties_go_to_the_lower_tonic_and_leave_no_confidence():
         assert confidence == pytest.approx(0, abs=1e-9)
 
 
-@pytest.mark.parametrize("bad", [[1] * 11, [float("nan")] * 12, [-1] + [1] * 11])
+def test_a_tie_at_a_rounding_boundary_is_still_a_tie():
+    histogram = [0, 0, 0, 0, 1.28, 0, 1.18, 0, 0, 0, 1.6200000940111914, 0]
+    (first, a), (second, b), *_ = key_scores(histogram, profile="temperley")
+    assert (first, second) == (Key(11), Key(11, minor=True))
+    assert a == pytest.approx(b, abs=1e-12)
+
+
+@pytest.mark.parametrize("scale", [1e-300, 1e-200, 1e-9, 1e200, 5e307])
+def test_only_the_proportions_of_a_histogram_count(scale):
+    scale_notes = [2, 0, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1]
+    key, confidence = key_from_histogram(scale_notes)
+    scaled_key, scaled = key_from_histogram([v * scale for v in scale_notes])
+    assert scaled_key == key
+    assert scaled == pytest.approx(confidence)
+
+
+def test_a_histogram_flat_but_for_the_last_bit_has_no_clear_key():
+    assert key_from_histogram([2**53 + 1] + [2**53] * 11) == (Key(0), 0.0)
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        [1] * 11,
+        [float("nan")] * 12,
+        [float("inf")] + [1] * 11,
+        [-1] + [1] * 11,
+        [10**400] + [1] * 11,
+        ["1"] * 12,
+        [None] * 12,
+        [True] * 12,
+    ],
+)
 def test_a_histogram_that_is_not_one_is_refused(bad):
     with pytest.raises(ValueError):
         key_from_histogram(bad)
+
+
+def test_a_profile_without_a_mode_is_refused_by_name():
+    with pytest.raises(ValueError, match="minor"):
+        key_scores([1] * 12, profile={"major": [1] * 12})
+
+
+@pytest.mark.parametrize(
+    "pitch, root, chord",
+    [(5.0, 0, MAJOR), (5, 0.5, MAJOR), (5, 0, "G7"), (5, 0, (0, 4.0))],
+)
+def test_a_pitch_is_a_whole_number(pitch, root, chord):
+    with pytest.raises(TypeError):
+        note_over_chord(pitch, root=root, chord=chord)
